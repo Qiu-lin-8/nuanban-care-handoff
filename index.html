@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d34">
+  <meta name="description" content="养老机构护理员语音记录与交接班的模拟演示。">
+  <title>暖伴护理交接</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✚</span><span>暖伴护理交接</span></div>
+      <button class="shift" id="shift" type="button"></button>
+    </div>
+  </header>
+  <main class="main" id="main"></main>
+  <div class="dock">
+    <div class="dock-inner">
+      <nav class="navigation" id="navigation" aria-label="主导航"></nav>
+      <button class="button primary record-button" id="start-entry" type="button"><span class="mic" aria-hidden="true"></span>说一条记录</button>
+    </div>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
