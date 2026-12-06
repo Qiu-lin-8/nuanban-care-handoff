@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="zh-CN" data-stage="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暖伴 · 16:9 录屏演示舞台（JS2026-0084）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      font-family: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      --font-num: "DIN Alternate", "SF Pro Rounded", "Avenir Next", "PingFang SC", system-ui, sans-serif;
+      --canvas: #e9f6f4;
+      --stage-grad: radial-gradient(circle at 14% 18%, rgba(110, 231, 183, 0.44), transparent 44%),
+                    radial-gradient(circle at 86% 16%, rgba(125, 211, 252, 0.42), transparent 46%),
+                    radial-gradient(circle at 52% 94%, rgba(153, 246, 228, 0.40), transparent 48%);
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.90);
+      --glass-soft: rgba(255, 255, 255, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.95);
+      --line: rgba(15, 118, 110, 0.13);
+      --line-strong: rgba(15, 118, 110, 0.26);
+      --text: #0b2427;
+      --muted: #395c62;
+      --muted-soft: #56777d;
+      --accent: #076e60;
+      --accent-bright: #10b981;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #0d9488 55%, #0284c7 100%);
+      --accent-bg: rgba(16, 185, 129, 0.13);
+      --accent-border: rgba(13, 148, 136, 0.28);
+      --ok-bg: #d7f7ea;
+      --ok-fg: #065f46;
+      --ok-bd: rgba(5, 150, 105, 0.28);
+      --warn-bg: #fef3cd;
+      --warn-fg: #854d0e;
+      --warn-bd: rgba(217, 119, 6, 0.34);
+      --danger-bg: #ffe4e8;
+      --danger-fg: #9f1239;
+      --danger-bd: rgba(225, 29, 72, 0.30);
+      --shadow-card: 0 18px 44px rgba(10, 92, 86, 0.09), 0 2px 10px rgba(10, 92, 86, 0.04);
+      --shadow-phone: 0 36px 80px rgba(7, 52, 54, 0.24), 0 10px 26px rgba(7, 52, 54, 0.12), inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+      --bezel: #0f1b24;
+      --bezel-edge: linear-gradient(145deg, #334a58 0%, #162530 48%, #273c49 100%);
+      --grid-dot: rgba(13, 148, 136, 0.10);
+      --bar-bg: rgba(255, 255, 255, 0.86);
+      --bar-fg: #0c2528;
+      --prompt-bg: rgba(11, 31, 38, 0.90);
+      --prompt-fg: #ecfef9;
+    }
+
+    :root[data-stage="night"] {
+      --canvas: #07111c;
+      --stage-grad: radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.22), transparent 46%),
+                    radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.22), transparent 48%),
+                    radial-gradient(circle at 52% 94%, rgba(20, 184, 166, 0.18), transparent 50%);
+      --glass: rgba(16, 33, 49, 0.78);
+      --glass-strong: rgba(20, 41, 60, 0.92);
+      --glass-soft: rgba(14, 29, 44, 0.62);
+      --glass-border: rgba(153, 246, 228, 0.15);
+      --line: rgba(148, 226, 213, 0.12);
+      --line-strong: rgba(148, 226, 213, 0.26);
+      --text: #ecfef9;
+      --muted: #9dc2c9;
+      --muted-soft: #7ba1ab;
+      --accent: #5eead4;
+      --accent-bright: #34d399;
+      --accent-bg: rgba(16, 185, 129, 0.18);
+      --accent-border: rgba(52, 211, 153, 0.36);
+      --ok-bg: rgba(16, 185, 129, 0.20);
+      --ok-fg: #6ee7b7;
+      --ok-bd: rgba(52, 211, 153, 0.34);
+      --warn-bg: rgba(245, 158, 11, 0.20);
+      --warn-fg: #fcd34d;
+      --warn-bd: rgba(251, 191, 36, 0.36);
+      --danger-bg: rgba(244, 63, 94, 0.22);
+      --danger-fg: #fda4af;
+      --danger-bd: rgba(251, 113, 133, 0.38);
+      --shadow-card: 0 22px 52px rgba(0, 0, 0, 0.44);
+      --shadow-phone: 0 38px 90px rgba(0, 0, 0, 0.68), 0 0 60px rgba(20, 184, 166, 0.16), inset 0 0 0 1.5px rgba(148, 226, 213, 0.22);
+      --bezel: #060c13;
+      --bezel-edge: linear-gradient(145deg, #2d5563 0%, #0f1e29 50%, #1d3c47 100%);
+      --grid-dot: rgba(94, 234, 212, 0.08);
+      --bar-bg: rgba(14, 30, 44, 0.88);
+      --bar-fg: #ecfef9;
+      --prompt-bg: rgba(6, 15, 24, 0.94);
+      --prompt-fg: #ecfef9;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050b11;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Center 16:9 Cinema Letterbox */
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #060d14;
+      position: relative;
+    }
+
+    .stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--canvas);
+      background-image:
+        var(--stage-grad),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px;
+      transition: background-color 0.55s ease, color 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 2.8% 4% 2.6%;
+      container-type: inline-size;
+    }
+
+    /* Soft ambient animated glows */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      opacity: 0.55;
+      transition: background 0.6s ease;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .glow-a {
+      width: 36cqi;
+      height: 36cqi;
+      left: -8cqi;
+      top: -10cqi;
+      background: rgba(16, 185, 129, 0.30);
+    }
+    .glow-b {
+      width: 34cqi;
+      height: 34cqi;
+      right: -6cqi;
+      bottom: -10cqi;
+      background: rgba(56, 189, 248, 0.28);
+      animation-delay: -6s;
+    }
+    :root[data-stage="night"] .glow-a { background: rgba(16, 185, 129, 0.18); }
+    :root[data-stage="night"] .glow-b { background: rgba(56, 189, 248, 0.16); }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(2.5cqi, 1.8cqi) scale(1.06); }
+    }
+
+    /* Top Stage Header Bar */
+    .stage-top {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5cqi;
+      margin-bottom: 1.8cqi;
+      flex: none;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85cqi;
+    }
+    .orb {
+      width: 2.55cqi;
+      height: 2.55cqi;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.94) 0%, rgba(167, 243, 208, 0.68) 24%, transparent 50%),
+        radial-gradient(circle at 74% 78%, #047857 0%, #0d9488 46%, #34d399 100%);
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.38), inset 0 -3px 8px rgba(6, 78, 59, 0.36);
+      flex: none;
+    }
+    .orb svg { width: 1.1cqi; height: 1.1cqi; }
+    .brand-title {
+      font-size: 1.18cqi;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand-meta {
+      font-size: 0.78cqi;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65cqi;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35cqi;
+      padding: 0.34cqi 0.82cqi;
+      border-radius: 999px;
+      font-size: 0.78cqi;
+      font-weight: 750;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      white-space: nowrap;
+    }
+    .pill.is-accent { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+    .pill.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .pill.is-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+    .pill.is-danger { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--danger-fg); }
+    .pill svg { width: 0.9cqi; height: 0.9cqi; flex: none; }
+
+    .step-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34cqi;
+      padding: 0.36cqi 0.7cqi;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+    }
+    .step-dot {
+      width: 0.52cqi;
+      height: 0.52cqi;
+      border-radius: 999px;
+      background: var(--line-strong);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .step-dot[aria-current="step"] {
+      width: 1.6cqi;
+      background: var(--accent-bright);
+    }
+
+    /* Main Stage Grid: Left Editorial + Right Live Phone (kept mounted!) */
+    .stage-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      gap: 3.4cqi;
+    }
+
+    .editorial {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .editorial.is-switching {
+      opacity: 0;
+      transform: translateY(0.8cqi);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45cqi;
+      font-size: 0.88cqi;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 0.85cqi;
+      letter-spacing: 0.01em;
+    }
+    .time-badge {
+      font-family: var(--font-num);
+      font-size: 0.76cqi;
+      font-weight: 800;
+      padding: 0.16cqi 0.52cqi;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    h1.hero-title {
+      margin: 0;
+      font-size: 3.15cqi;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+    .stage[data-layout="split"] h1.hero-title {
+      font-size: 2.52cqi;
+      line-height: 1.2;
+    }
+    .grad-text {
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    :root[data-stage="night"] .grad-text {
+      background: linear-gradient(135deg, #6ee7b7 0%, #5eead4 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0.85cqi 0 0;
+      font-size: 1.12cqi;
+      line-height: 1.56;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 58ch;
+    }
+    .stage[data-layout="split"] .lead {
+      font-size: 1.02cqi;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45cqi;
+      margin-top: 1.05cqi;
+    }
+
+    /* Slide 1: 6 Pain Points Grid */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.05cqi;
+      margin-top: 1.75cqi;
+    }
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.35cqi;
+      padding: 1.18cqi 1.28cqi;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42cqi;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    .glass-card.is-key {
+      border-color: var(--danger-bd);
+      background: linear-gradient(160deg, var(--glass-strong) 0%, var(--danger-bg) 160%);
+    }
+    :root[data-stage="night"] .glass-card.is-key {
+      background: linear-gradient(160deg, var(--glass-strong) 0%, rgba(244, 63, 94, 0.14) 100%);
+    }
+    .pain-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4cqi;
+    }
+    .pain-cat {
+      font-size: 0.96cqi;
+      font-weight: 850;
+      color: var(--text);
+    }
+    .pain-badge {
+      font-size: 0.66cqi;
+      font-weight: 800;
+      padding: 0.14cqi 0.48cqi;
+      border-radius: 999px;
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+      border: 1px solid var(--danger-bd);
+      white-space: nowrap;
+    }
+    .pain-badge.soft {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: var(--warn-bd);
+    }
+    .pain-desc {
+      margin: 0;
+      font-size: 0.82cqi;
+      line-height: 1.48;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .pain-quote {
+      margin-top: auto;
+      padding-top: 0.25cqi;
+      font-size: 0.76cqi;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .glass-card.is-key .pain-quote { color: var(--danger-fg); }
+
+    /* Slide 2: 4-Layer Non-Visual Architecture */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: stretch;
+      gap: 0.7cqi;
+      margin-top: 1.8cqi;
+    }
+    .arch-col {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.4cqi;
+      padding: 1.2cqi 1.15cqi;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65cqi;
+    }
+    .arch-col.is-highlight {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, var(--glass-strong) 0%, var(--accent-bg) 100%);
+    }
+    .arch-step {
+      font-family: var(--font-num);
+      font-size: 0.72cqi;
+      font-weight: 850;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .arch-col h3 {
+      margin: 0;
+      font-size: 1.08cqi;
+      font-weight: 850;
+    }
+    .arch-list {
+      display: grid;
+      gap: 0.42cqi;
+      margin-top: 0.15cqi;
+    }
+    .arch-item {
+      padding: 0.48cqi 0.66cqi;
+      border-radius: 0.78cqi;
+      background: var(--glass-soft);
+      border: 1px solid var(--line);
+      font-size: 0.79cqi;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .arch-item small {
+      display: block;
+      font-size: 0.68cqi;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 0.08cqi;
+    }
+    .arch-arrow {
+      display: grid;
+      place-items: center;
+      color: var(--accent-bright);
+      font-size: 1.5cqi;
+      font-weight: 900;
+    }
+    .arch-footer {
+      margin-top: 1.15cqi;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9cqi;
+    }
+    .mini-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.65cqi;
+      padding: 0.72cqi 1cqi;
+      border-radius: 1cqi;
+      background: var(--glass-strong);
+      border: 1px solid var(--line-strong);
+      font-size: 0.82cqi;
+      font-weight: 750;
+    }
+    .mini-banner b { color: var(--accent); }
+
+    /* Split Slides: Spotlight Cards */
+    .spot-list {
+      display: grid;
+      gap: 0.85cqi;
+      margin-top: 1.35cqi;
+    }
+    .spot-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9cqi;
+      padding: 1.02cqi 1.18cqi;
+      border-radius: 1.22cqi;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+    }
+    .spot-num {
+      width: 2.05cqi;
+      height: 2.05cqi;
+      border-radius: 0.72cqi;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-num);
+      font-size: 0.95cqi;
+      font-weight: 900;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      flex: none;
+    }
+    .spot-card.is-danger .spot-num { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-bd); }
+    .spot-card.is-warn .spot-num { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+    .spot-card.is-ok .spot-num { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .spot-card h3 {
+      margin: 0;
+      font-size: 1.02cqi;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+    .spot-card p {
+      margin: 0.24cqi 0 0;
+      font-size: 0.84cqi;
+      line-height: 1.48;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75cqi;
+      margin-top: 1.05cqi;
+    }
+    .metric-box {
+      padding: 0.72cqi 0.88cqi;
+      border-radius: 1.05cqi;
+      background: var(--glass-strong);
+      border: 1px solid var(--line-strong);
+      display: grid;
+      gap: 0.1cqi;
+    }
+    .metric-box b {
+      font-family: var(--font-num);
+      font-size: 1.36cqi;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+    .metric-box span {
+      font-size: 0.73cqi;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Slide 7: Closing Pillars */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25cqi;
+      margin-top: 1.8cqi;
+    }
+    .pillar {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5cqi;
+      padding: 1.45cqi;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55cqi;
+    }
+    .pillar-kicker {
+      font-size: 0.78cqi;
+      font-weight: 850;
+      color: var(--accent);
+    }
+    .pillar h3 {
+      margin: 0;
+      font-size: 1.32cqi;
+      font-weight: 900;
+    }
+    .pillar p {
+      margin: 0;
+      font-size: 0.88cqi;
+      line-height: 1.56;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .roadmap {
+      margin-top: 1.3cqi;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1cqi;
+      padding: 1cqi 1.35cqi;
+      border-radius: 1.25cqi;
+      background: var(--glass-strong);
+      border: 1px solid var(--accent-border);
+    }
+    .roadmap-steps {
+      display: flex;
+      align-items: center;
+      gap: 0.7cqi;
+      flex-wrap: wrap;
+      font-size: 0.86cqi;
+      font-weight: 800;
+    }
+    .roadmap-url {
+      font-family: var(--font-num);
+      font-size: 0.84cqi;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.36cqi 0.78cqi;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    /* Right Column: Realistic Live Interactive Phone Frame */
+    .phone-wrap {
+      flex: none;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease,
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin 0.42s ease;
+      width: 24.8cqi;
+      position: relative;
+    }
+    .stage[data-layout="full"] .phone-wrap {
+      width: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(4cqi) scale(0.92);
+      margin-left: -3.4cqi;
+      overflow: hidden;
+    }
+
+    .phone-frame {
+      position: relative;
+      height: 100%;
+      max-height: 46.8cqi;
+      aspect-ratio: 390 / 818;
+      border-radius: 2.85cqi;
+      padding: 0.62cqi;
+      background: var(--bezel-edge);
+      box-shadow: var(--shadow-phone);
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-inner {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 2.3cqi;
+      overflow: hidden;
+      background: var(--canvas);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+    .phone-notch {
+      position: absolute;
+      top: 0.55cqi;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6.2cqi;
+      height: 1.25cqi;
+      border-radius: 999px;
+      background: #070d12;
+      z-index: 6;
+      pointer-events: none;
+      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.14);
+    }
+    .phone-scale-host {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .phone-iframe {
+      width: 390px;
+      height: 818px;
+      border: 0;
+      transform-origin: 0 0;
+      display: block;
+      background: #eaf7f3;
+    }
+    .phone-badge {
+      position: absolute;
+      bottom: -0.25cqi;
+      right: -0.9cqi;
+      z-index: 8;
+      padding: 0.28cqi 0.65cqi;
+      border-radius: 999px;
+      font-size: 0.68cqi;
+      font-weight: 800;
+      background: var(--glass-strong);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      box-shadow: var(--shadow-card);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28cqi;
+    }
+    .live-dot {
+      width: 0.45cqi;
+      height: 0.45cqi;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+    }
+
+    /* Footer Disclaimer Line inside Stage */
+    .stage-foot {
+      position: relative;
+      z-index: 3;
+      margin-top: 1.35cqi;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72cqi;
+      color: var(--muted-soft);
+      font-weight: 650;
+      flex: none;
+    }
+
+    /* =======================================================
+       Presenter Controls & Teleprompter (Hidden in Clean Mode H)
+       ======================================================= */
+    .dock-ctrl {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bar-bg);
+      color: var(--bar-fg);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 24px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .dock-ctrl button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .dock-ctrl button:hover { background: var(--accent-bg); border-color: var(--accent-border); }
+    .dock-ctrl button.is-on { background: var(--accent-bright); color: #ffffff; border-color: transparent; }
+    .ctrl-sep { width: 1px; height: 18px; background: var(--line-strong); flex: none; }
+    .ctrl-timer {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      justify-content: center;
+    }
+    .ctrl-page {
+      font-family: var(--font-num);
+      font-size: 12px;
+      opacity: 0.78;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .teleprompter {
+      position: fixed;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%);
+      z-index: 49;
+      width: min(860px, calc(100vw - 32px));
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: var(--prompt-bg);
+      color: var(--prompt-fg);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(16px);
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.58;
+    }
+    .teleprompter[hidden] { display: none; }
+    .tp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #5eead4;
+      font-weight: 800;
+    }
+    .tp-cue {
+      font-size: 12px;
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    /* Clean Recording Mode (press H) */
+    body.clean-mode .dock-ctrl,
+    body.clean-mode .teleprompter,
+    body.clean-mode .phone-helper {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(12px);
+    }
+    .clean-hint {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 60;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(8, 22, 32, 0.85);
+      color: #ecfef9;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .clean-hint.is-show { opacity: 1; }
+
+    /* Optional quick demo helper links on split slides (hidden in clean mode) */
+    .phone-helper {
+      margin-top: 0.95cqi;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45cqi;
+      transition: opacity 0.2s ease;
+    }
+    .helper-label {
+      font-size: 0.72cqi;
+      font-weight: 800;
+      color: var(--muted-soft);
+    }
+    .helper-btn {
+      font: inherit;
+      font-size: 0.74cqi;
+      font-weight: 750;
+      padding: 0.28cqi 0.66cqi;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px dashed var(--accent-border);
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .helper-btn:hover { background: var(--accent-bg); border-style: solid; }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage" data-layout="full">
+      <span class="glow glow-a" aria-hidden="true"></span>
+      <span class="glow glow-b" aria-hidden="true"></span>
+
+      <header class="stage-top">
+        <div class="brand">
+          <span class="orb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 7.3L21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5z"/></svg>
+          </span>
+          <div>
+            <div class="brand-title">暖伴 · AI 非视觉照护与护理交接</div>
+            <div class="brand-meta">予安智伴 · JS2026-0084 · 数智金水青年黑客松 赛道 B AI 暖伴</div>
+          </div>
+        </div>
+        <div class="top-right">
+          <span class="pill is-ok" id="privacy-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            全屋无摄像头
+          </span>
+          <span class="pill is-accent" id="stage-shift-pill">日班舞台</span>
+          <div class="step-dots" id="step-dots" aria-label="演示章节"></div>
+        </div>
+      </header>
+
+      <main class="stage-body">
+        <section class="editorial" id="editorial"></section>
+
+        <aside class="phone-wrap" aria-label="真机交互演示框">
+          <div class="phone-frame" id="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-inner">
+              <div class="phone-scale-host" id="phone-host">
+                <iframe class="phone-iframe" id="demo-frame" src="./index.html" title="暖伴护理交接可交互原型" allow="microphone"></iframe>
+              </div>
+            </div>
+            <span class="phone-badge"><span class="live-dot"></span>实时可交互原型</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="stage-foot">
+        <span id="foot-left">演示数据均为本地模拟数据 · 仅采集非视觉脱敏状态 · AI 仅作辅助记录与预警，不替代医疗诊断</span>
+        <span id="foot-right">建议录屏快捷键：←/→ 切页 · T 提词器 · H 纯净录屏 · F 全屏</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toggleable Teleprompter -->
+  <div class="teleprompter" id="teleprompter" hidden>
+    <div class="tp-head">
+      <span id="tp-title">提词器</span>
+      <span id="tp-window">0:00 – 0:20</span>
+    </div>
+    <div id="tp-script"></div>
+    <div class="tp-cue" id="tp-cue"></div>
+  </div>
+
+  <!-- Floating Presenter Control Bar -->
+  <nav class="dock-ctrl" id="dock-ctrl" aria-label="演示控制台">
+    <button type="button" id="btn-prev" title="上一页 (←)">◀ 上一页</button>
+    <span class="ctrl-page" id="ctrl-page">1 / 7</span>
+    <button type="button" id="btn-next" title="下一页 (→)">下一页 ▶</button>
+    <span class="ctrl-sep"></span>
+    <button type="button" class="ctrl-timer" id="btn-timer" title="开始/暂停计时 (Space)">⏱ 00:00</button>
+    <button type="button" id="btn-theme" title="切换日/夜舞台 (D)">☀ 日/夜</button>
+    <button type="button" id="btn-prompt" title="开关提词器 (T)">📝 提词</button>
+    <button type="button" id="btn-reset" title="重置手机演示数据 (R)">↻ 重置手机</button>
+    <button type="button" id="btn-clean" title="纯净录屏模式，隐藏所有控制条 (H)">🎬 纯净</button>
+    <button type="button" id="btn-full" title="全屏 (F)">⛶ 全屏</button>
+  </nav>
+
+  <div class="clean-hint" id="clean-hint">已进入纯净录屏模式 · 按 H 恢复控制条</div>
+
+  <script>
+    const SLIDES = [
+      {
+        id: 'pain',
+        layout: 'full',
+        stageTheme: 'day',
+        window: '0:00 – 0:20',
+        eyebrow: '01 · 养老院一线实地调研痛点',
+        title: '为什么很多养老院的智能设备，<br><span class="grad-text">最后都闲置在抽屉里？</span>',
+        lead: '我们梳理了养老机构一线护理的 6 类真实痛点——护理员每天双腿跑断、手写到半夜，而传统监控与手环又过不了隐私与误报关。',
+        cue: '🎬 动作：停留 15–20 秒，语速沉稳，重读 3 张红色高亮卡，然后按 → 切到架构页。',
+        script: '「大家好，我们是予安智伴。在实地调研养老机构时，我们发现了六个非常扎心的日常痛点：夜间巡视全靠双腿按一到四级护理跑；血压体温大小便全部手写；更关键的是这三个红线问题——房间绝对不允许装监控、以前买过的楼层手环因为三楼呼叫串到四楼手表而闲置、固定整点打卡反而让护理员陷入“刚去过却打不了卡”的尴尬。为此，我们打造了“暖伴”。」',
+        body: () => `
+          <div class="pain-grid">
+            <article class="glass-card">
+              <div class="pain-top"><span class="pain-cat">夜间 / 日常巡视</span><span class="pain-badge soft">高频跑腿</span></div>
+              <p class="pain-desc">按一～四级护理设定频次（如四级卧床每小时、三级更密），纯靠双腿巡查，难以及时发现坠床、离床与入厕滞留。</p>
+              <div class="pain-quote">→ 需要按等级分级 + 在床状态辅助</div>
+            </article>
+            <article class="glass-card">
+              <div class="pain-top"><span class="pain-cat">安全预警滞后</span><span class="pain-badge soft">难自述</span></div>
+              <p class="pain-desc">传统感应器易误报延迟；公区老人久坐难掌握；认知障碍老人出事后无法自述经过。</p>
+              <div class="pain-quote">→ 需要多信号降误报 + 客观时间轴</div>
+            </article>
+            <article class="glass-card">
+              <div class="pain-top"><span class="pain-cat">生命体征监测</span><span class="pain-badge soft">手写滞后</span></div>
+              <p class="pain-desc">血压、体温靠人工测量手写登记，基础病基线与饮食变化无法持续追踪预警。</p>
+              <div class="pain-quote">→ 需要蓝牙回填 + 阈值与趋势提醒</div>
+            </article>
+            <article class="glass-card is-key">
+              <div class="pain-top"><span class="pain-cat">呼叫串层错报</span><span class="pain-badge">核心痛点 ★</span></div>
+              <p class="pain-desc">曾用楼层手环，但三楼老人呼叫频繁传到四楼手表，老人表达困难，设备现已基本闲置。</p>
+              <div class="pain-quote">★ 必须房间硬绑定 + 楼层物理隔离</div>
+            </article>
+            <article class="glass-card is-key">
+              <div class="pain-top"><span class="pain-cat">死板整点打卡</span><span class="pain-badge">核心痛点 ★</span></div>
+              <p class="pain-desc">大小便、血压、巡视全手写；固定整点打卡导致“刚去换完尿垫却打不了卡”，被迫折返跑。</p>
+              <div class="pain-quote">★ 必须「照护即打卡」弹性核销</div>
+            </article>
+            <article class="glass-card is-key">
+              <div class="pain-top"><span class="pain-cat">合规与隐私红线</span><span class="pain-badge">核心红线 ★</span></div>
+              <p class="pain-desc">房间严禁安装监控摄像头；硬件与记录必须同时满足民政、消防、保险举证要求。</p>
+              <div class="pain-quote">★ 必须全屋非视觉 + 不可篡改审计链</div>
+            </article>
+          </div>
+        `
+      },
+      {
+        id: 'arch',
+        layout: 'full',
+        stageTheme: 'day',
+        window: '0:20 – 0:35',
+        eyebrow: '02 · 整体解决方案与非视觉架构',
+        title: '<span class="grad-text">无摄像头感知</span> × 防串层路由 × AI 语音交接',
+        lead: '不装一颗摄像头、不替代医疗诊断——用四层轻量架构把“硬件感知、防串层联动、护理记录、合规举证”串成一条一线真正愿意用的闭环。',
+        cue: '🎬 动作：从左到右口播四层架构，强调“零影像”和“硬绑定网关”，然后按 → 进入真机演示。',
+        script: '「暖伴采用四层纯非视觉架构：最左侧在卧室、卫生间与大厅部署 60GHz 毫米波雷达、压电睡眠垫、门磁和 NFC 门牌，全程零摄像头、零影像；中间通过房间节点与楼层网关硬绑定，把信号物理隔离在对应楼层，彻底根治串层；上层由 AI 暖伴把护理员口述转成六维结构化记录，强制人工复核；最后沉淀为双向语音交接单与民政、保险举证级审计台账。下面直接看手机端实机演示。」',
+        body: () => `
+          <div class="arch-flow">
+            <div class="arch-col">
+              <span class="arch-step">LAYER 01</span>
+              <h3>全非视觉感知层</h3>
+              <div class="arch-list">
+                <div class="arch-item">60GHz 毫米波雷达<small>跌倒 / 入厕滞留 · 仅点云状态</small></div>
+                <div class="arch-item">压电睡眠监测垫<small>在离床 / 非接触心率与呼吸</small></div>
+                <div class="arch-item">门磁 + 公区存在雷达<small>夜间防走失 / 大厅久坐监测</small></div>
+                <div class="arch-item">NFC 门牌 + 蓝牙体征仪<small>轻感到场确认 / 血压体温回填</small></div>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-col">
+              <span class="arch-step">LAYER 02</span>
+              <h3>防串层隔离路由</h3>
+              <div class="arch-list">
+                <div class="arch-item">MAC + 房号硬绑定<small>摒弃易穿楼板的盲广播手环</small></div>
+                <div class="arch-item">楼层专属网关<small>GW-1F / 2F / 3F 逻辑物理隔离</small></div>
+                <div class="arch-item">超时同层逐级升级<small>主责 60s 未接 → 同层替补 → 护士站</small></div>
+                <div class="arch-item">无语言意图呼叫键<small>如厕 / 喝水 / 翻身 / 不适直达</small></div>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-col is-highlight">
+              <span class="arch-step">LAYER 03</span>
+              <h3>AI 暖伴引擎</h3>
+              <div class="arch-list">
+                <div class="arch-item">语音转六维结构化<small>血压/体温/大小便/饮食/巡视</small></div>
+                <div class="arch-item">「照护即打卡」核销<small>顺手照护重置弹性巡视倒计时</small></div>
+                <div class="arch-item">基线阈值 + 增量累计<small>超标标红 / “又拉一次”自动 +1</small></div>
+                <div class="arch-item">误报反馈自学习<small>多信号融合 + 人工标误报调优</small></div>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-col">
+              <span class="arch-step">LAYER 04</span>
+              <h3>终端与合规留痕</h3>
+              <div class="arch-list">
+                <div class="arch-item">护理员手机端<small>日/晚双主题 + 三档适老化大字</small></div>
+                <div class="arch-item">双向交接 + 语音播报<small>日班 ↔ 晚班异常置顶、双签</small></div>
+                <div class="arch-item">版本留痕与原话溯源<small>v1/v2 更正完整记录，不可篡改</small></div>
+                <div class="arch-item">民政 · 消防 · 保险台账<small>PDF 打印 / CSV 导出 / 离线兜底</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="arch-footer">
+            <div class="mini-banner">🛡️ <span><b>隐私红线：</b>无摄像头零影像，语音转写确认后原音频自动销毁</span></div>
+            <div class="mini-banner">🔥 <span><b>消防合规：</b>低功耗阻燃独立供电，设备离线自动转人工高频巡视</span></div>
+            <div class="mini-banner">⚖️ <span><b>安全边界：</b>AI 仅作辅助记录与预警，不替代执业医师医疗诊断</span></div>
+          </div>
+        `
+      },
+      {
+        id: 'day-entry',
+        layout: 'split',
+        stageTheme: 'day',
+        window: '0:35 – 1:10',
+        eyebrow: '03 · 场景一：日班录入与弹性巡视',
+        title: '一句话录入六维体征，<br><span class="grad-text">「照护即打卡」免折返</span>',
+        lead: '右侧是真实可操作的 1F 一楼护理区看板：按四级到一级护理自动排序，展示实时非视觉状态、巡视倒计时与 6 格体征砖块。',
+        cue: '🎬 手机操作：① 点底部光球「说一条记录」→ 点「示例：体征偏高」（或蓝牙偏高）→「确认保存」看「照护即打卡」回执 → ② 再点「示例：排便+1累计」保存 → ③ 点「7床」抬头看 3 日血压趋势图 → 返回看板。',
+        script: '「进入日班看板，床位按四级到一级护理自动排序，9 床四级卧床已逾期 8 分钟，7 床三级处于弹性时间窗。点底部光球，我们既可以语音口述，也可以点蓝牙体征仪一键回填。看示例“体征偏高”：血压 152/94 和体温 37.8 度立刻自动标红，对比老人个人基线给出复测提醒。重点看下方勾选的“照护即打卡”——保存后系统自动顺带核销 7 床本轮巡视、重置 45 分钟倒计时，彻底消灭“刚去过却打不了卡”的折返跑。如果下午又排便一次，口述会自动累加为 2 次而不是覆盖；点进 7 床详情，还能看到非接触心率呼吸与近 3 日血压趋势图。」',
+        tags: [
+          ['is-ok', '一～四级护理'],
+          ['is-accent', '蓝牙一键回填'],
+          ['is-warn', '照护即打卡'],
+          ['is-danger', '超阈值标红']
+        ],
+        body: () => `
+          <div class="spot-list">
+            <div class="spot-card is-danger">
+              <span class="spot-num">1</span>
+              <div>
+                <h3>语音转六维结构化 + 蓝牙一键回填</h3>
+                <p>覆盖血压、体温、大便、小便、饮食、巡视；血压 ≥140/90 或体温 ≥37.5℃ 自动标红提示，支持常用称呼记忆（如「窗边床 → 9 床」）。</p>
+              </div>
+            </div>
+            <div class="spot-card is-ok">
+              <span class="spot-num">2</span>
+              <div>
+                <h3>「照护即打卡」自动核销本轮巡视</h3>
+                <p>测压、换尿垫、语音录入或 NFC 碰一碰即刻核销并重置倒计时，告别死板整点打卡；支持说错床号一句话更正（v1 → v2 留痕）。</p>
+              </div>
+            </div>
+            <div class="spot-card is-warn">
+              <span class="spot-num">3</span>
+              <div>
+                <h3>排便增量累计 + 近 3 日血压趋势图</h3>
+                <p>口述“下午又大便了一次”自动累计为今日 2 次（+1）；床位详情内置个人基线与 SVG 趋势折线，异常上升一目了然。</p>
+              </div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-box"><b>4 级</b><span>精准巡视频次</span></div>
+            <div class="metric-box"><b>6 维</b><span>体征结构化砖块</span></div>
+            <div class="metric-box"><b>0 折返</b><span>照护顺带核销</span></div>
+          </div>
+          <div class="phone-helper">
+            <span class="helper-label">快捷辅助：</span>
+            <button type="button" class="helper-btn" data-phone="reset">恢复 15/24 初始态</button>
+            <button type="button" class="helper-btn" data-phone="day">切回日班</button>
+          </div>
+        `
+      },
+      {
+        id: 'night-alert',
+        layout: 'split',
+        stageTheme: 'night',
+        window: '1:10 – 1:45',
+        eyebrow: '04 · 场景二：夜间预警与防串层联动',
+        title: '三楼呼叫绝不串层，<br><span class="grad-text">无摄像头还原事发经过</span>',
+        lead: '切换晚班深海护眼模式（背景随手机联动变暗），现场演示防串层网关拦截、认知障碍老人卫生间滞留时间轴与误报闭环。',
+        cue: '🎬 手机操作：① 点右上角切「晚班」→ ② 点守护条「跨层拦截」（可点绿条看路由图）→ ③ 点「滞留预警」展开 9 床无影像时间轴 → 依次点「接单·我这就去」→「确认到场」→「完成处置」（顺手指出下方 4 个一键标误报按钮）。',
+        script: '「切到晚班深海护眼模式，整个界面柔和不刺眼。先看防串层：模拟三楼老人发起呼叫，因为房间节点硬绑定在三楼网关，信号精准送达三楼手表，一楼本机静默拦截零误响。再看最棘手的夜间安全：触发 9 床卫生间滞留预警——9 床是四级卧床合并认知障碍的老人，出了事说不清经过。在零摄像头前提下，系统用睡眠垫、门磁和毫米波雷达串联出客观事件时间轴：02:11 离床、02:13 入厕、02:33 滞留满 20 分钟才升级报警，避免单点误报。点击接单，床头同步亮绿灯并语音安抚；到场自动计时并顺带核销本轮巡视；若确认为翻身或查房误报，一键标记即可反哺优化阈值。」',
+        tags: [
+          ['is-ok', '防串层零误响'],
+          ['is-danger', '无影像时间轴'],
+          ['is-warn', '公区久坐守护'],
+          ['is-accent', '误报反馈 91%']
+        ],
+        body: () => `
+          <div class="spot-list">
+            <div class="spot-card is-ok">
+              <span class="spot-num">1</span>
+              <div>
+                <h3>楼层硬绑定防串层（治好手环闲置）</h3>
+                <p>房间节点 MAC + 房号绑定对应楼层网关，2F/3F 呼叫静默拦截；超时 60 秒仅在同层替补与护士站逐级升级。</p>
+              </div>
+            </div>
+            <div class="spot-card is-danger">
+              <span class="spot-num">2</span>
+              <div>
+                <h3>无摄像头客观事件时间轴</h3>
+                <p>压电睡眠垫 → 卫生间门磁 → 60GHz 毫米波雷达多信号融合，既严守零监控红线，又帮认知障碍老人还原完整经过。</p>
+              </div>
+            </div>
+            <div class="spot-card is-warn">
+              <span class="spot-num">3</span>
+              <div>
+                <h3>接单安抚 · SLA 计时 · 一键标误报</h3>
+                <p>接单同步向房间发安抚语音；NFC 到场锁定响应秒数并核销巡视；提供 4 类误报原因一键标记，反哺降低误报疲劳；大厅 3 床久坐 92 分亦可一键提醒。</p>
+              </div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-box"><b>91%</b><span>误报抑制率</span></div>
+            <div class="metric-box"><b>0 误响</b><span>跨层信号拦截</span></div>
+            <div class="metric-box"><b>60s</b><span>同层超时升级</span></div>
+          </div>
+          <div class="phone-helper">
+            <span class="helper-label">快捷辅助：</span>
+            <button type="button" class="helper-btn" data-phone="night">同步手机切晚班</button>
+            <button type="button" class="helper-btn" data-phone="board">回到手机看板</button>
+          </div>
+        `
+      },
+      {
+        id: 'handoff',
+        layout: 'split',
+        stageTheme: 'day',
+        window: '1:45 – 2:15',
+        eyebrow: '05 · 场景三：人工复核与双向语音交接',
+        title: 'AI 强制人工复核，<br><span class="grad-text">一键语音播报交接摘要</span>',
+        lead: '严守“AI 不越权诊断”底线；支持日班 ↔ 晚班双向交接汇总，护理员边走路边听语音就能把异常和缺项全部接稳。',
+        cue: '🎬 手机操作：①（可选）点「说一条记录」→「示例：不适自述」展示必须勾选人工核对 → ② 点底栏「交接」→「生成交接」→ ★点击绿色播放条录进真实语音播报（播 6–8 秒即可暂停）→ ③ 发布 → 右上角切班次 →「确认接班（双签）」。',
+        script: '「对于老人自述头晕这类高风险信息，AI 不会擅自下结论，而是强制弹出“请人工核实”复选框，确认后才写入待跟进。交班时进入交接页，暖伴支持日班和晚班双向自动汇总——把未闭环不适、超标体征置顶，同时列出本班弹性巡视次数、省下的折返次数、平均响应秒数和跨层拦截数。最受一线欢迎的是一键语音播报，我们来听一段——（播放 6 秒原声）。发布后切到下一班次一键双签，接班清晰不漏项。」',
+        tags: [
+          ['is-danger', '不适强制复核'],
+          ['is-accent', '日↔晚双向交接'],
+          ['is-ok', '中文语音播报'],
+          ['is-warn', '双签版本校验']
+        ],
+        body: () => `
+          <div class="spot-list">
+            <div class="spot-card is-danger">
+              <span class="spot-num">1</span>
+              <div>
+                <h3>高风险不适自述 · 强制人工复核</h3>
+                <p>语音识别到头晕、胸闷、跌倒等风险词时自动拦截，必须护理员核对来源、床位并手动勾选确认，杜绝 AI 幻觉入账。</p>
+              </div>
+            </div>
+            <div class="spot-card is-accent">
+              <span class="spot-num">2</span>
+              <div>
+                <h3>日班 ↔ 晚班双向交接 · 异常置顶</h3>
+                <p>按「待跟进不适 → 体征超标 → 待补录 → 本班记录」自动分层，任何记录更正都会触发版本过期提醒，要求重发。</p>
+              </div>
+            </div>
+            <div class="spot-card is-ok">
+              <span class="spot-num">3</span>
+              <div>
+                <h3>真实中文语音播报 + 双签留痕</h3>
+                <p>一键把毫米汞柱、摄氏度与感知汇总念出来，解放双手双眼；交接双方留存时间与校验码，未办事项自动延续到下班次。</p>
+              </div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-box"><b>双向</b><span>日 ↔ 晚闭环</span></div>
+            <div class="metric-box"><b>TTS</b><span>免看屏语音播报</span></div>
+            <div class="metric-box"><b>v1→v2</b><span>原话版本溯源</span></div>
+          </div>
+          <div class="phone-helper">
+            <span class="helper-label">快捷辅助：</span>
+            <button type="button" class="helper-btn" data-phone="handoff">跳转手机「交接」页</button>
+            <button type="button" class="helper-btn" data-phone="history">跳转手机「历史」页</button>
+          </div>
+        `
+      },
+      {
+        id: 'compliance',
+        layout: 'split',
+        stageTheme: 'day',
+        window: '2:15 – 2:32',
+        eyebrow: '06 · 场景四：合规审计与离线兜底',
+        title: '民政 · 消防 · 保险全对齐，<br><span class="grad-text">设备离线自动人工兜底</span>',
+        lead: '一份可打印、可导出的举证级审计台账，加上硬件离线容错与适老化大字号，让院长买得放心、护理员用得顺手。',
+        cue: '🎬 手机操作：① 在「交接」页点「审计台账」展示白底可打印单据（支持 PDF / CSV）→ 关闭 → ② 点底栏「设置」→ 演示切一下「特大 20px」字号 → 点「模拟离线」看自动切回人工 30 分钟巡视兜底 → 展开「消防应急疏散优先名单」。',
+        script: '「在合规方面，交接页一键打开审计台账，包含防篡改校验码、六维记录表、预警响应秒数、原话溯源和双签栏，支持直接打印存 PDF 或导出 CSV，满足民政检查与保险理赔举证。在设置页，还提供三档适老化大字号；如果某间房雷达意外离线，点“模拟离线”可以看到系统立即告警，并将该床自动切回人工 30 分钟高频巡视兜底；下方还按四级卧床优先生成了消防应急疏散名单。」',
+        tags: [
+          ['is-ok', 'PDF / CSV 导出'],
+          ['is-warn', '离线 30 分兜底'],
+          ['is-danger', '消防疏散排序'],
+          ['is-accent', '20px 适老大字']
+        ],
+        body: () => `
+          <div class="spot-list">
+            <div class="spot-card is-ok">
+              <span class="spot-num">1</span>
+              <div>
+                <h3>民政 / 保险举证级审计台账</h3>
+                <p>内置校验码、合规声明、响应 SLA 秒数与双签栏，支持 A4 白底打印/存 PDF 与 UTF-8 CSV 导出，出现纠纷可证明已尽合理注意义务。</p>
+              </div>
+            </div>
+            <div class="spot-card is-warn">
+              <span class="spot-num">2</span>
+              <div>
+                <h3>设备健康监控 + 离线自动兜底</h3>
+                <p>实时展示雷达/睡眠垫/网关在线状态与电量；任意设备离线立即提示并强制缩短至 30 分钟人工高频巡视，不断链、不漏看。</p>
+              </div>
+            </div>
+            <div class="spot-card is-danger">
+              <span class="spot-num">3</span>
+              <div>
+                <h3>消防疏散优先名单 + 适老化大字</h3>
+                <p>按四级卧床 → 一级自动生成转移优先级与协助方式（担架/轮椅/搀扶）；提供 16/18/20px 三档即时放大，照顾大龄护理员。</p>
+              </div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-box"><b>30 分</b><span>离线人工兜底</span></div>
+            <div class="metric-box"><b>3 档</b><span>16/18/20px 字号</span></div>
+            <div class="metric-box"><b>PDF/CSV</b><span>一键审计导出</span></div>
+          </div>
+          <div class="phone-helper">
+            <span class="helper-label">快捷辅助：</span>
+            <button type="button" class="helper-btn" data-phone="settings">跳转手机「设置」页</button>
+            <button type="button" class="helper-btn" data-phone="handoff">回「交接」看台账</button>
+          </div>
+        `
+      },
+      {
+        id: 'closing',
+        layout: 'full',
+        stageTheme: 'day',
+        window: '2:32 – 2:48',
+        eyebrow: '07 · 项目价值与落地路线',
+        title: '用有温度的非视觉 AI，<br><span class="grad-text">让每一次照护都被温柔托住</span>',
+        lead: '不替人做决定，也不侵犯老人尊严——把护理员从重复跑腿和手写台账里解放出来，把时间真正还给床边的陪伴。',
+        cue: '🎬 动作：稳稳收尾，停留 3 秒后结束录屏。',
+        script: '「总结来说，暖伴带来三方共赢：让护理员少跑腿、少手写；让老人在零监控的尊严下获得更快响应；让院方拿到符合民政、消防、保险要求的完整留痕。当前线上原型采用模拟数据运行，下一步我们将联合单楼层试点接入毫米波雷达、睡眠垫与蓝牙体征仪，逐步走向全院推广。谢谢各位评委，欢迎通过 GitHub Pages 在线体验！」',
+        body: () => `
+          <div class="pillar-grid">
+            <article class="pillar">
+              <span class="pillar-kicker">FOR CAREGIVERS · 减负增效</span>
+              <h3>护理员少跑腿、少手写</h3>
+              <p>一句话完成六维体征录入与增量累计；「照护即打卡」消灭无效折返跑；语音播报交接 + 20px 适老大字，真正好用不闲置。</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-kicker">FOR SENIORS · 尊严安全</span>
+              <h3>老人零监控、更快响应</h3>
+              <p>全屋无摄像头守护卧室与卫生间隐私；防串层硬绑定直达本层值班员；无影像时间轴帮认知障碍老人还原事发经过。</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-kicker">FOR INSTITUTIONS · 降险合规</span>
+              <h3>院方全留痕、低成本落地</h3>
+              <p>完整记录告警、响应秒数、原话与双签，一键导出 PDF/CSV 审计台账；离线自动切回人工兜底，契合民政、消防、保险规范。</p>
+            </article>
+          </div>
+          <div class="roadmap">
+            <div class="roadmap-steps">
+              <span class="pill is-ok">阶段 1 · MVP 静态原型（已完成）</span>
+              <span>→</span>
+              <span class="pill is-accent">阶段 2 · 单楼层非视觉硬件试点</span>
+              <span>→</span>
+              <span class="pill">阶段 3 · 全院大屏与家属脱敏日报</span>
+            </div>
+            <a class="roadmap-url" href="https://qiu-lin-8.github.io/nuanban-care-handoff/" target="_blank" rel="noreferrer">qiu-lin-8.github.io/nuanban-care-handoff</a>
+          </div>
+        `
+      }
+    ];
+
+    let index = 0;
+    let manualTheme = null; // null | 'day' | 'night'
+    let showPrompt = false;
+    let cleanMode = false;
+    let timerRunning = false;
+    let timerSec = 0;
+    let timerHandle = null;
+    let hintTimer = null;
+
+    const stage = document.getElementById('stage');
+    const editorial = document.getElementById('editorial');
+    const stepDots = document.getElementById('step-dots');
+    const stageShiftPill = document.getElementById('stage-shift-pill');
+    const ctrlPage = document.getElementById('ctrl-page');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnTimer = document.getElementById('btn-timer');
+    const btnTheme = document.getElementById('btn-theme');
+    const btnPrompt = document.getElementById('btn-prompt');
+    const btnReset = document.getElementById('btn-reset');
+    const btnClean = document.getElementById('btn-clean');
+    const btnFull = document.getElementById('btn-full');
+    const teleprompter = document.getElementById('teleprompter');
+    const tpTitle = document.getElementById('tp-title');
+    const tpWindow = document.getElementById('tp-window');
+    const tpScript = document.getElementById('tp-script');
+    const tpCue = document.getElementById('tp-cue');
+    const cleanHint = document.getElementById('clean-hint');
+    const phoneHost = document.getElementById('phone-host');
+    const demoFrame = document.getElementById('demo-frame');
+
+    function applyStageTheme(mode) {
+      document.documentElement.dataset.stage = mode;
+      stageShiftPill.textContent = mode === 'night' ? '🌙 晚班深海舞台' : '☀ 日班薄荷舞台';
+      btnTheme.textContent = mode === 'night' ? '🌙 晚班' : '☀ 日班';
+    }
+
+    function scalePhoneIframe() {
+      const rect = phoneHost.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = rect.width / 390;
+      const sy = rect.height / 818;
+      const scale = Math.min(sx, sy);
+      const w = rect.width / scale;
+      const h = rect.height / scale;
+      demoFrame.style.width = w.toFixed(2) + 'px';
+      demoFrame.style.height = h.toFixed(2) + 'px';
+      demoFrame.style.transform = `scale(${scale.toFixed(5)})`;
+    }
+
+    function observePhoneShift() {
+      try {
+        const doc = demoFrame.contentDocument;
+        if (!doc) return;
+        const sync = () => {
+          if (SLIDES[index].layout !== 'split') return;
+          const shift = doc.documentElement.dataset.shift;
+          if (shift === 'night' || shift === 'day') {
+            manualTheme = null;
+            applyStageTheme(shift);
+          }
+        };
+        const mo = new MutationObserver(sync);
+        mo.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-shift'] });
+      } catch { /* ignore cross-origin if any */ }
+    }
+
+    demoFrame.addEventListener('load', () => {
+      scalePhoneIframe();
+      observePhoneShift();
+    });
+    new ResizeObserver(scalePhoneIframe).observe(phoneHost);
+    window.addEventListener('resize', scalePhoneIframe);
+
+    function renderDots() {
+      stepDots.innerHTML = SLIDES.map((s, i) =>
+        `<button type="button" class="step-dot" data-goto="${i}" aria-label="第 ${i + 1} 页：${s.eyebrow}" ${i === index ? 'aria-current="step"' : ''}></button>`
+      ).join('');
+    }
+
+    function renderSlide(instant = false) {
+      const s = SLIDES[index];
+      stage.dataset.layout = s.layout;
+      if (manualTheme) {
+        applyStageTheme(manualTheme);
+      } else {
+        applyStageTheme(s.stageTheme);
+      }
+
+      const paint = () => {
+        const tagsHtml = s.tags
+          ? `<div class="tag-row">${s.tags.map(([cls, lbl]) => `<span class="pill ${cls}">${lbl}</span>`).join('')}</div>`
+          : '';
+        editorial.innerHTML = `
+          <div class="eyebrow"><span>${s.eyebrow}</span><span class="time-badge">${s.window}</span></div>
+          <h1 class="hero-title">${s.title}</h1>
+          <p class="lead">${s.lead}</p>
+          ${tagsHtml}
+          ${s.body()}
+        `;
+        editorial.classList.remove('is-switching');
+        requestAnimationFrame(scalePhoneIframe);
+      };
+
+      if (instant) {
+        paint();
+      } else {
+        editorial.classList.add('is-switching');
+        setTimeout(paint, 140);
+      }
+
+      ctrlPage.textContent = `${index + 1} / ${SLIDES.length}`;
+      btnPrev.disabled = index === 0;
+      btnNext.disabled = index === SLIDES.length - 1;
+      renderDots();
+
+      tpTitle.textContent = `提词器 · ${s.eyebrow}`;
+      tpWindow.textContent = `建议时段 ${s.window}`;
+      tpScript.textContent = s.script;
+      tpCue.textContent = s.cue;
+      setTimeout(scalePhoneIframe, 430);
+    }
+
+    function go(next) {
+      const clamped = Math.max(0, Math.min(SLIDES.length - 1, next));
+      if (clamped === index) return;
+      index = clamped;
+      manualTheme = null;
+      renderSlide(false);
+    }
+
+    function phoneAction(cmd) {
+      try {
+        const win = demoFrame.contentWindow;
+        const doc = demoFrame.contentDocument;
+        if (!win || !doc) return;
+        if (cmd === 'reset') {
+          win.localStorage.removeItem('nuanban-care-demo-v2');
+          win.location.reload();
+          return;
+        }
+        if (cmd === 'day' || cmd === 'night') {
+          const cur = doc.documentElement.dataset.shift;
+          if (cur !== cmd) doc.getElementById('shift')?.click();
+          applyStageTheme(cmd);
+          return;
+        }
+        if (['board', 'handoff', 'history', 'settings'].includes(cmd)) {
+          doc.querySelector(`button[data-action="nav"][data-value="${cmd}"]`)?.click();
+        }
+      } catch { /* ignore */ }
+    }
+
+    function toggleTimer() {
+      timerRunning = !timerRunning;
+      btnTimer.classList.toggle('is-on', timerRunning);
+      clearInterval(timerHandle);
+      if (timerRunning) {
+        timerHandle = setInterval(() => {
+          timerSec++;
+          const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+          const s = String(timerSec % 60).padStart(2, '0');
+          btnTimer.textContent = `⏱ ${m}:${s}`;
+        }, 1000);
+      }
+    }
+
+    function toggleClean() {
+      cleanMode = !cleanMode;
+      document.body.classList.toggle('clean-mode', cleanMode);
+      btnClean.classList.toggle('is-on', cleanMode);
+      if (cleanMode) {
+        cleanHint.classList.add('is-show');
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => cleanHint.classList.remove('is-show'), 2200);
+      } else {
+        cleanHint.classList.remove('is-show');
+      }
+    }
+
+    function togglePrompt() {
+      showPrompt = !showPrompt;
+      teleprompter.hidden = !showPrompt;
+      btnPrompt.classList.toggle('is-on', showPrompt);
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.dataset.stage === 'night' ? 'night' : 'day';
+      manualTheme = cur === 'night' ? 'day' : 'night';
+      applyStageTheme(manualTheme);
+    }
+
+    function toggleFull() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    btnPrev.addEventListener('click', () => go(index - 1));
+    btnNext.addEventListener('click', () => go(index + 1));
+    btnTimer.addEventListener('click', toggleTimer);
+    btnTimer.addEventListener('dblclick', () => {
+      timerSec = 0;
+      btnTimer.textContent = '⏱ 00:00';
+    });
+    btnTheme.addEventListener('click', toggleTheme);
+    btnPrompt.addEventListener('click', togglePrompt);
+    btnReset.addEventListener('click', () => phoneAction('reset'));
+    btnClean.addEventListener('click', toggleClean);
+    btnFull.addEventListener('click', toggleFull);
+
+    document.addEventListener('click', ev => {
+      const dot = ev.target.closest('[data-goto]');
+      if (dot) go(Number(dot.dataset.goto));
+      const ph = ev.target.closest('[data-phone]');
+      if (ph) phoneAction(ph.dataset.phone);
+    });
+
+    document.addEventListener('keydown', ev => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target?.tagName)) return;
+      if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); go(index + 1); }
+      else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); go(index - 1); }
+      else if (ev.key === ' ') { ev.preventDefault(); toggleTimer(); }
+      else if (ev.key.toLowerCase() === 'h') { ev.preventDefault(); toggleClean(); }
+      else if (ev.key.toLowerCase() === 't') { ev.preventDefault(); togglePrompt(); }
+      else if (ev.key.toLowerCase() === 'd') { ev.preventDefault(); toggleTheme(); }
+      else if (ev.key.toLowerCase() === 'r') { ev.preventDefault(); phoneAction('reset'); }
+      else if (ev.key.toLowerCase() === 'f') { ev.preventDefault(); toggleFull(); }
+      else if (ev.key === 'Escape' && cleanMode) { toggleClean(); }
+    });
+
+    renderSlide(true);
+  </script>
+</body>
+</html>
