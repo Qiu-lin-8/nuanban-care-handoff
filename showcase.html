@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>暖伴 · 16:9 录屏演示舞台（JS2026-0084）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23091420'/%3E%3Cpath d='M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z' fill='%2334e0b0'/%3E%3C/svg%3E">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -1545,12 +1546,20 @@
 
     document.addEventListener('keydown', ev => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target?.tagName)) return;
+      // 数字键直达章节（1–7），与 README 快捷键表一致
+      if (/^[1-9]$/.test(ev.key)) {
+        ev.preventDefault();
+        go(Number(ev.key) - 1);
+        return;
+      }
       if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); go(index + 1); }
       else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); go(index - 1); }
-      else if (ev.key === ' ') { ev.preventDefault(); toggleTimer(); }
+      else if (ev.key === ' ' || ev.key.toLowerCase() === 'm') { ev.preventDefault(); toggleTimer(); }
       else if (ev.key.toLowerCase() === 'h') { ev.preventDefault(); toggleClean(); }
-      else if (ev.key.toLowerCase() === 't') { ev.preventDefault(); togglePrompt(); }
-      else if (ev.key.toLowerCase() === 'd') { ev.preventDefault(); toggleTheme(); }
+      else if (ev.key.toLowerCase() === 'c') { ev.preventDefault(); toggleClean(); }
+      else if (ev.key.toLowerCase() === 't' || ev.key.toLowerCase() === 'd') { ev.preventDefault(); toggleTheme(); }
+      else if (ev.key.toLowerCase() === 'p') { ev.preventDefault(); togglePrompt(); }
+      else if (ev.key.toLowerCase() === 'o') { ev.preventDefault(); go(index === 0 ? SLIDES.length - 1 : 0); }
       else if (ev.key.toLowerCase() === 'r') { ev.preventDefault(); phoneAction('reset'); }
       else if (ev.key.toLowerCase() === 'f') { ev.preventDefault(); toggleFull(); }
       else if (ev.key === 'Escape' && cleanMode) { toggleClean(); }

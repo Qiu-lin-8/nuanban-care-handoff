@@ -1,0 +1,13 @@
+﻿{
+  "name": "nuanban-care-handoff",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "暖伴 · 养老机构非视觉照护与护理交接（零构建静态原型）",
+  "scripts": {
+    "test": "node tests/domain.test.mjs",
+    "verify": "node scripts/verify-chain.mjs",
+    "serve": "python -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}

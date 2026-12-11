@@ -1,6 +1,23 @@
-export const BUSINESS_DATE = '2026-12-04';
-export const PREV_DATE = '2026-12-03';
-export const PREV2_DATE = '2026-12-02';
+// 业务日期由本地时钟推导（不再硬编码），种子数据随之锚定到"今天"。
+// 护理业务的"一天"以班次划分，业务日与实时时刻必须分离：日期来自日历，
+// 时刻来自 Clock（见 nowClock），两者不再混用同一个常量。
+const pad2 = value => String(value).padStart(2, '0');
+const isoDate = date => date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+const daysAgo = (days, from = new Date()) => {
+  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  date.setDate(date.getDate() - days);
+  return isoDate(date);
+};
+
+export const BUSINESS_DATE = daysAgo(0);
+export const PREV_DATE = daysAgo(1);
+export const PREV2_DATE = daysAgo(2);
+
+/** 把 ISO 日期渲染为「12 月 11 日」，供界面与选项复用。 */
+export const monthDay = iso => {
+  const [, month, day] = String(iso).split('-');
+  return Number(month) + ' 月 ' + Number(day) + ' 日';
+};
 export const FLOORS = ['1F', '2F', '3F'];
 export const FLOOR_NAMES = { '1F': '一楼护理区', '2F': '二楼失智专区', '3F': '三楼养护区' };
 
@@ -179,7 +196,10 @@ export function createDemo() {
     shift: '日班',
     handoffs: [],
     font: '',
-    revision: 0
+    revision: 0,
+    // 离线协同元数据：设备标识 + Lamport 逻辑时钟（见 mergeStates）
+    deviceId: 'dev-' + Math.random().toString(36).slice(2, 8),
+    clock: 0
   };
 }
 
@@ -229,7 +249,8 @@ export const activePublicAlerts = state => state.publicZones.filter(zone => zone
 export function currentRecords(state, id, date = BUSINESS_DATE) {
   const current = new Map();
   for (const record of state.records) {
-    if (record.bed === id && record.date === date && REQUIRED.includes(record.kind)) current.set(record.kind, record);
+    // supersededBy 标记的旧值不参与"当前值"计算，历史仍完整保留在 records 中可溯源。
+    if (record.bed === id && record.date === date && REQUIRED.includes(record.kind) && !record.supersededBy) current.set(record.kind, record);
   }
   return current;
 }
@@ -271,6 +292,7 @@ export function bedTrends(state, bedId) {
   const bed = bedById(state, bedId);
   if (!bed) return [];
   const hints = [];
+  const series3 = vitalsSeries(state, bedId);
   const todayMap = currentRecords(state, bedId, BUSINESS_DATE);
   const yestMap = currentRecords(state, bedId, PREV_DATE);
 
@@ -301,6 +323,16 @@ export function bedTrends(state, bedId) {
   if (bed.tags?.includes('认知障碍')) {
     hints.push({ tone: 'subtle', text: '认知障碍无法清晰自述，异常排查优先回溯非视觉状态时间轴' });
   }
+
+  // CUSUM 变化点检测：只看"今天 vs 昨天"会漏掉缓慢漂移，把 3 日序列做累积和检验。
+  const systolicSeries = series3.map(item => item.bp?.systolic).filter(value => value != null);
+  const drift = cusumTrend(systolicSeries, { minSigma: 2.5 });
+  if (drift.flagged && drift.direction === 'up' && !hints.some(hint => /较昨日上升/.test(hint.text))) {
+    hints.push({
+      tone: 'warning',
+      text: '血压呈持续性上行漂移（CUSUM S⁺=' + drift.cusumPos.toFixed(1) + '，阈值 ' + drift.h + '，均值偏移 +' + drift.delta.toFixed(1) + ' mmHg），建议纳入交接重点'
+    });
+  }
   return hints;
 }
 
@@ -310,7 +342,7 @@ export function vitalsSeries(state, bedId) {
     const map = currentRecords(state, bedId, date);
     return {
       date,
-      label: date === BUSINESS_DATE ? '今日' : date === PREV_DATE ? '昨日' : '12/02',
+      label: date === BUSINESS_DATE ? '今日' : date === PREV_DATE ? '昨日' : date.slice(5).replace('-', '/'),
       bp: map.get('bp')?.value?.systolic != null ? map.get('bp').value : null,
       temp: map.get('temp')?.value?.celsius != null ? map.get('temp').value.celsius : null
     };
@@ -402,6 +434,8 @@ export function parseUtterance(input, state, context = {}) {
     if (correction && codes.length === 2) {
       suggested = active.find(item => item.code === String(numberOf(correction[1])))?.id ?? '';
       if (!suggested) issues.push('更正后的床号不存在，请核对。');
+      // 口误自纠正必须显式提示确认，否则建议床位不会出现在界面上（等于静默错床）。
+      else issues.push('听出口误自纠正，建议床位已调整，请确认后保存。');
     } else issues.push('听到多个床号，请拆成单床录入。');
     bed = '';
   } else if (codes.length === 1) {
@@ -501,6 +535,27 @@ export function parseUtterance(input, state, context = {}) {
     entries.set(kind, { kind, value, period, evidence: part });
   }
 
+  // 跨分句补数：ASR 常在"血压/体温"后自动加逗号，数值落到下一分句，
+  // 例如「量了血压，一百四十比九十」。此时关键词分句解析出的 value 为空，
+  // 回到整句里再取一次，避免生成空记录（空记录会被 validateEntry 拦下，但报错不友好）。
+  const refill = (kind, extract) => {
+    const entry = entries.get(kind);
+    if (!entry || Object.keys(entry.value).length) return;
+    const filled = extract(text);
+    if (filled && Object.keys(filled).length) entry.value = filled;
+  };
+  refill('bp', source => {
+    const pair = new RegExp('(' + NUM + ')\\s*(?:[/、]|比|对|和|杠|-)\\s*(' + NUM + ')').exec(source);
+    if (!pair) return null;
+    const systolic = numberOf(pair[1]);
+    const diastolic = numberOf(pair[2]);
+    return systolic > 0 && diastolic > 0 ? { systolic, diastolic } : null;
+  });
+  refill('temp', source => {
+    const celsius = parseCelsius(source);
+    return celsius != null ? { celsius } : null;
+  });
+
   const targetBed = targetBedId ? bedById(state, targetBedId) : null;
   const anomalyHits = [];
   for (const item of entries.values()) {
@@ -595,13 +650,17 @@ export function checkOffRound(state, bedId, { reason = '顺手照护核销', via
   if (!bed) return null;
   const prevElapsed = bed.roundState?.elapsedMin ?? 0;
   const clock = nowClock(state.shift);
+  const stamp = tick(state);
   bed.roundState = {
     elapsedMin: 0,
     lastAt: clock,
     lastReason: reason,
     via,
     countToday: (bed.roundState?.countToday ?? 0) + 1,
-    savedTrips: (bed.roundState?.savedTrips ?? 0) + (savedTrip ? 1 : 0)
+    savedTrips: (bed.roundState?.savedTrips ?? 0) + (savedTrip ? 1 : 0),
+    lamport: stamp,
+    origin: state.deviceId,
+    prevElapsed
   };
   state.roundLogs.unshift({
     id: 'rl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -611,7 +670,9 @@ export function checkOffRound(state, bedId, { reason = '顺手照护核销', via
     reason,
     via,
     savedTrip,
-    prevElapsed
+    prevElapsed,
+    lamport: stamp,
+    origin: state.deviceId
   });
   if (recordRound) {
     const existing = currentRecords(state, bedId, BUSINESS_DATE).get('rounds');
@@ -647,6 +708,10 @@ export function saveBatch(state, draft) {
     throw new Error('请保留并人工核对不适记录。');
   }
   if (anomalies && !draft.reviewed) throw new Error('请先人工核对不适记录。');
+  // 超标体征同样属于高风险输入，补上人工核对门控（此前只挡了不适记录）。
+  const reviewBed = state.beds.find(bed => bed.id === draft.bed) || null;
+  const abnormalVitals = draft.entries.some(entry => entry.kind !== 'event' && vitalAnomaly(entry.kind, entry.value, reviewBed));
+  if (abnormalVitals && !draft.reviewed) throw new Error('检测到超标体征，请先勾选人工核对后再提交。');
   for (const entry of draft.entries) {
     const issue = validateEntry(entry);
     if (issue) throw new Error(issue);
@@ -688,6 +753,7 @@ export function saveBatch(state, draft) {
   }
 
   if (state.records.some(record => record.batch === draft.id)) return { batch: draft.id, autoRound: null };
+  const stamp = tick(state);
   const additions = draft.entries.map(entry => ({
     ...entry,
     id: draft.id + '-' + entry.kind,
@@ -701,9 +767,23 @@ export function saveBatch(state, draft) {
     by: role(state),
     source: entry.source || draft.source || '护理员观察',
     shift: state.shift,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    lamport: stamp,
+    origin: state.deviceId
   }));
   state.records.push(...additions);
+
+  // 同日同床同项只认最新一条：旧记录打上 supersededBy 标记（不删除，保留完整追溯链）。
+  for (const addition of additions) {
+    if (!REQUIRED.includes(addition.kind)) continue;
+    for (const record of state.records) {
+      if (record === addition || record.id === addition.id) continue;
+      if (record.bed !== addition.bed || record.date !== addition.date) continue;
+      if (record.kind !== addition.kind || record.supersededBy) continue;
+      record.supersededBy = addition.id;
+      record.supersededAt = new Date().toISOString();
+    }
+  }
 
   // Flexible round auto check-off ("照护即打卡") when recording today's care
   let autoRound = null;
@@ -730,7 +810,7 @@ export function triggerDemoAlert(state, type) {
     if (existing) return existing;
     const isNight = state.shift === '晚班';
     const alert = {
-      id: 'alt-' + Date.now(),
+      id: 'alt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
       code: 'demo-bathroom',
       bed: '9',
       room: '101',
@@ -820,10 +900,14 @@ export function simulateCrossFloor(state) {
   ];
   const pick = pool[state.crossFloorLogs.length % pool.length];
   const entry = {
-    id: 'cf-' + Date.now(),
+    // id 必须真正唯一：同一毫秒内可能连续生成多条，纯 Date.now() 会撞 id，
+    // 撞 id 后两条不同内容会被合并逻辑当成"同一条的冲突版本"，导致两端取到不同结果。
+    id: 'cf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
     time: nowClock(state.shift),
     ...pick,
-    reason: '房间节点硬绑定 ' + pick.sourceFloor + ' 网关，1F 本机静默拦截零误响'
+    reason: '房间节点硬绑定 ' + pick.sourceFloor + ' 网关，1F 本机静默拦截零误响',
+    lamport: tick(state),
+    origin: state.deviceId
   };
   state.crossFloorLogs.unshift(entry);
   return entry;
@@ -927,14 +1011,359 @@ export function draftHandoff(state) {
   };
 }
 
-export function auditHash(handoff) {
-  const seed = `${handoff.floor || '1F'}-${handoff.version}-${handoff.sourceRevision}-${handoff.publishedAt || 'draft'}`;
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+// ---------------------------------------------------------------------------
+// 举证链：SHA-256（纯 JS、同步、零依赖）替代原 FNV-1a 32 位校验码。
+// FNV-1a 只有 32 位、可构造碰撞，不能作为纠纷举证依据；SHA-256 为 256 位。
+// 单张交接单 hashFull = SHA256(业务字段 | 上一张 hashFull)，构成哈希链，
+// 任一条被改动都会让自该条起的全部校验失败（见 verifyChain）。
+// ---------------------------------------------------------------------------
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+]);
+
+export function sha256Hex(input) {
+  const bytes = new TextEncoder().encode(String(input ?? ''));
+  const length = bytes.length;
+  const padded = new Uint8Array((((length + 8) >> 6) + 1) << 6);
+  padded.set(bytes);
+  padded[length] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(padded.length - 4, (length * 8) >>> 0, false);
+  view.setUint32(padded.length - 8, Math.floor(length / 536870912), false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+
+  for (let offset = 0; offset < padded.length; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i - 15];
+      const y = w[i - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
   }
-  return 'NB-' + (h >>> 0).toString(16).toUpperCase().padStart(8, '0') + '-V' + handoff.version;
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map(value => (value >>> 0).toString(16).padStart(8, '0'))
+    .join('');
+}
+
+/** 确定性序列化：键排序 + 无空白，保证同一对象在任何环境产出同一字符串。 */
+function canonical(value) {
+  if (value === undefined) return 'null';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+}
+
+/**
+ * 交接单正文的规范化摘要输入。
+ * 关键：必须覆盖 items（六维汇总）与 notes，否则改动记录内容不会破坏摘要，
+ * 举证链就形同虚设。字段与顺序在此固定，任何变更都会破坏历史单据的可复算性。
+ */
+function handoffPayload(handoff) {
+  return [
+    'v1',
+    handoff.floor || '1F',
+    handoff.version,
+    handoff.sourceRevision,
+    handoff.fromShift || '',
+    handoff.toShift || '',
+    handoff.author || '',
+    handoff.publishedAt || 'draft',
+    canonical(handoff.items ?? null),
+    canonical(handoff.notes ?? ''),
+    handoff.prevHash || 'GENESIS'
+  ].join('|');
+}
+
+/** 完整 64 位十六进制摘要；prevHash 为空表示链首。 */
+export function auditDigest(handoff, prevHash = handoff?.prevHash ?? '') {
+  return sha256Hex(handoffPayload({ ...handoff, prevHash }));
+}
+
+/** 界面展示用短码：NB-<前 8 位>-V<版本>，与旧版格式兼容。 */
+export function auditHash(handoff, prevHash = handoff?.prevHash ?? '') {
+  return 'NB-' + auditDigest(handoff, prevHash).slice(0, 8).toUpperCase() + '-V' + handoff.version;
+}
+
+/** 全链校验：返回问题列表，空数组表示链完整。 */
+export function verifyChain(handoffs = []) {
+  const problems = [];
+  let expectedPrev = '';
+  for (const handoff of handoffs) {
+    if ((handoff.prevHash || '') !== expectedPrev) {
+      problems.push({ version: handoff.version, reason: 'prevHash 与上一张不一致（链被截断或插入）' });
+    }
+    const digest = auditDigest(handoff, handoff.prevHash || '');
+    if (digest !== handoff.hashFull) {
+      problems.push({ version: handoff.version, reason: '正文摘要不匹配（内容被改动）' });
+    }
+    expectedPrev = digest;
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------
+// Merkle 选择性披露：证明"某一条记录确实在册且未被改动"，
+// 而不必公开其他老人的任何数据。家属/监管/保险只需一个根哈希 + 一条路径。
+// ---------------------------------------------------------------------------
+
+/** 叶子哈希：只覆盖"对外需要被验证"的字段，字段集一旦固定就不能再改。 */
+export function recordLeafHash(record) {
+  return sha256Hex(canonical({
+    id: record.id,
+    bed: record.bed,
+    kind: record.kind,
+    date: record.date,
+    version: record.version ?? 1,
+    value: record.value ?? null,
+    by: record.by ?? '',
+    timestamp: record.timestamp ?? ''
+  }));
+}
+
+function merkleParent(left, right) {
+  return sha256Hex(left + right);
+}
+
+/** 构建 Merkle 树；叶子为奇数时复制末节点（标准做法：不引入可伪造的空节点）。 */
+export function buildMerkleTree(leaves) {
+  if (!Array.isArray(leaves) || !leaves.length) return { root: '', levels: [], count: 0 };
+  const levels = [leaves.slice()];
+  while (levels.at(-1).length > 1) {
+    const current = levels.at(-1);
+    const next = [];
+    for (let index = 0; index < current.length; index += 2) {
+      const left = current[index];
+      const right = current[index + 1] ?? current[index];
+      next.push(merkleParent(left, right));
+    }
+    levels.push(next);
+  }
+  return { root: levels.at(-1)[0], levels, count: leaves.length };
+}
+
+/** 生成第 index 个叶子的 Merkle 证明（兄弟路径）。 */
+export function merkleProof(leaves, index) {
+  if (!Array.isArray(leaves) || index < 0 || index >= leaves.length) throw new Error('叶子下标越界');
+  const tree = buildMerkleTree(leaves);
+  const path = [];
+  let cursor = index;
+  for (let level = 0; level < tree.levels.length - 1; level++) {
+    const nodes = tree.levels[level];
+    const siblingIndex = cursor ^ 1;
+    const sibling = nodes[siblingIndex] ?? nodes[cursor];
+    path.push({ hash: sibling, position: siblingIndex < cursor ? 'left' : 'right' });
+    cursor = cursor >> 1;
+  }
+  return { leaf: leaves[index], index, path, root: tree.root, count: leaves.length };
+}
+
+/** 只凭 叶子哈希 + 兄弟路径 + 根哈希 就能验证，无需任何其他记录。 */
+export function verifyMerkleProof(leafHash, path, root) {
+  let cursor = leafHash;
+  for (const step of path || []) {
+    cursor = step.position === 'left' ? merkleParent(step.hash, cursor) : merkleParent(cursor, step.hash);
+  }
+  return cursor === root;
+}
+
+/** 为某床某业务日生成可交付的举证包（根哈希 + 该记录证明）。 */
+export function buildDisclosurePackage(state, recordId) {
+  const records = state.records.filter(record => record.date === BUSINESS_DATE);
+  const index = records.findIndex(record => record.id === recordId);
+  if (index < 0) throw new Error('记录不存在或不属于当前业务日');
+  const leaves = records.map(recordLeafHash);
+  const proof = merkleProof(leaves, index);
+  const record = records[index];
+  return {
+    businessDate: BUSINESS_DATE,
+    floor: state.floor,
+    root: proof.root,
+    leafCount: proof.count,
+    record: {
+      id: record.id, bed: record.bed, kind: record.kind, date: record.date,
+      value: record.value, by: record.by, timestamp: record.timestamp, version: record.version ?? 1
+    },
+    leafHash: proof.leaf,
+    path: proof.path,
+    verified: verifyMerkleProof(proof.leaf, proof.path, proof.root)
+  };
+}
+
+// ---------------------------------------------------------------------------
+// CUSUM 变化点检测：捕捉"每天只涨一点"的缓慢漂移（单点阈值法必漏）
+// ---------------------------------------------------------------------------
+/**
+ * 默认 h=2：院内日均只采 1 次体征，3 天序列的累积和天然偏小；
+ * h=4（长序列惯例）在短序列上永远打不响，等于没做检测。
+ * 引用类场景可按需传更大的 h 来压低误报。
+ */
+export function cusumTrend(values, { k = 0.5, h = 2, minSigma = 2 } = {}) {
+  const series = (values || []).filter(value => Number.isFinite(value));
+  if (series.length < 3) {
+    return { usable: false, flagged: false, direction: 'flat', cusumPos: 0, cusumNeg: 0, delta: 0, baseline: 0, h, points: series.length };
+  }
+  const baselineCount = Math.max(2, Math.floor(series.length / 2));
+  const baselineSlice = series.slice(0, baselineCount);
+  const baseline = baselineSlice.reduce((sum, value) => sum + value, 0) / baselineSlice.length;
+  const variance = baselineSlice.reduce((sum, value) => sum + (value - baseline) ** 2, 0) / baselineSlice.length;
+  const sigma = Math.max(Math.sqrt(variance), minSigma);
+
+  let pos = 0;
+  let neg = 0;
+  for (const value of series.slice(1)) {
+    const z = (value - baseline) / sigma;
+    pos = Math.max(0, pos + z - k);
+    neg = Math.max(0, neg - z - k);
+  }
+  const delta = series.at(-1) - baseline;
+  const flagged = pos > h || neg > h;
+  return {
+    usable: true,
+    flagged,
+    direction: pos > h ? 'up' : neg > h ? 'down' : 'flat',
+    cusumPos: Number(pos.toFixed(2)),
+    cusumNeg: Number(neg.toFixed(2)),
+    delta: Number(delta.toFixed(2)),
+    baseline: Number(baseline.toFixed(2)),
+    h,
+    points: series.length
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 巡视路径优化：逾期床必须先去（硬约束），其余按最近邻 + 2-opt 缩短走路
+// ---------------------------------------------------------------------------
+const ROOM_SPACING_M = 4;      // 相邻房间中心距（米）
+const NURSE_STATION_ROOM = 100; // 护士站虚拟房间号
+const WALK_SPEED_M_PER_MIN = 55;
+
+function roomDistance(roomA, roomB) {
+  const toNumber = room => {
+    const digits = String(room ?? '').replace(/\D/g, '');
+    return digits ? Number(digits.slice(-2)) : NURSE_STATION_ROOM;
+  };
+  return Math.abs(toNumber(roomA) - toNumber(roomB)) * ROOM_SPACING_M;
+}
+
+function tourDistance(rooms) {
+  let total = 0;
+  for (let index = 1; index < rooms.length; index++) total += roomDistance(rooms[index - 1], rooms[index]);
+  return total;
+}
+
+function nearestNeighbour(rooms, startRoom) {
+  const pending = rooms.slice();
+  const order = [];
+  let cursor = startRoom;
+  while (pending.length) {
+    let bestIndex = 0;
+    let bestDistance = Infinity;
+    pending.forEach((room, index) => {
+      const distance = roomDistance(cursor, room);
+      if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
+    });
+    const [next] = pending.splice(bestIndex, 1);
+    order.push(next);
+    cursor = next;
+  }
+  return order;
+}
+
+function twoOpt(rooms, startRoom) {
+  let best = rooms.slice();
+  let improved = true;
+  let guard = 0;
+  while (improved && guard++ < 50) {
+    improved = false;
+    for (let i = 0; i < best.length - 1; i++) {
+      for (let j = i + 2; j <= best.length; j++) {
+        const candidate = best.slice(0, i + 1).concat(best.slice(i + 1, j).reverse(), best.slice(j));
+        const before = tourDistance([startRoom, ...best]);
+        const after = tourDistance([startRoom, ...candidate]);
+        if (after < before - 1e-9) { best = candidate; improved = true; }
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * 生成下一轮巡视建议路线。
+ * 规则：overdue（已逾期）为硬约束必须优先；其余按距离最近邻 + 2-opt。
+ */
+export function planRound(state) {
+  const beds = sortedBeds(state);
+  const tasks = beds.map(bed => {
+    const status = roundStatus(state, bed);
+    return { bed, status: status.status, leftMin: status.remaining ?? null };
+  });
+  const overdue = tasks.filter(task => task.status === 'overdue');
+  const rest = tasks.filter(task => task.status !== 'overdue');
+  if (!overdue.length && !rest.length) {
+    return { order: [], totalMeters: 0, baselineMeters: 0, savedMeters: 0, walkMinutes: 0, urgentCount: 0, count: 0 };
+  }
+
+  const urgentRooms = nearestNeighbour(overdue.map(task => task.bed.room), NURSE_STATION_ROOM);
+  const lastUrgentRoom = urgentRooms.at(-1) ?? NURSE_STATION_ROOM;
+  const restRooms = twoOpt(nearestNeighbour(rest.map(task => task.bed.room), lastUrgentRoom), lastUrgentRoom);
+  const plannedRooms = [...urgentRooms, ...restRooms];
+
+  const byRoom = new Map(tasks.map(task => [task.bed.room, task]));
+  let cursor = NURSE_STATION_ROOM;
+  const order = plannedRooms.map(room => {
+    const task = byRoom.get(room);
+    const legMeters = roomDistance(cursor, room);
+    cursor = room;
+    return {
+      bedId: task.bed.id,
+      code: task.bed.code,
+      room: task.bed.room,
+      level: task.bed.level,
+      status: task.status,
+      leftMin: task.leftMin,
+      urgent: task.status === 'overdue',
+      legMeters: Number(legMeters.toFixed(1))
+    };
+  });
+
+  const totalMeters = tourDistance([NURSE_STATION_ROOM, ...plannedRooms]);
+  const baselineRooms = tasks.map(task => task.bed.room);
+  const baselineMeters = tourDistance([NURSE_STATION_ROOM, ...baselineRooms]);
+
+  return {
+    order,
+    totalMeters: Number(totalMeters.toFixed(1)),
+    baselineMeters: Number(baselineMeters.toFixed(1)),
+    savedMeters: Number(Math.max(0, baselineMeters - totalMeters).toFixed(1)),
+    walkMinutes: Number((totalMeters / WALK_SPEED_M_PER_MIN).toFixed(1)),
+    urgentCount: overdue.length,
+    count: order.length
+  };
 }
 
 export function publishHandoff(state, draft) {
@@ -952,7 +1381,12 @@ export function publishHandoff(state, draft) {
     receivedAt: '',
     receiver: ''
   };
-  record.hash = auditHash(record);
+  record.prevHash = latest?.hashFull || '';
+  record.hashFull = auditDigest(record, record.prevHash);
+  record.hash = 'NB-' + record.hashFull.slice(0, 8).toUpperCase() + '-V' + record.version;
+  record.hashAlgo = 'sha256';
+  record.lamport = tick(state);
+  record.origin = state.deviceId;
   state.handoffs.push(record);
 }
 
@@ -967,6 +1401,8 @@ export function receiveHandoff(state, version) {
   if (latest.receivedAt) return;
   latest.receivedAt = new Date().toISOString();
   latest.receiver = role(state);
+  latest.receivedLamport = tick(state);
+  latest.receivedBy = state.deviceId;
 }
 
 export function speechText(state, handoff) {
@@ -1016,4 +1452,219 @@ export function buildAuditCsv(state) {
     ].map(esc).join(',');
   });
   return '\uFEFF' + [header.map(esc).join(','), ...rows].join('\r\n');
+}
+
+// ---------------------------------------------------------------------------
+// CRDT 离线协同（state-based / 可收敛副本）
+//
+// 护理站 WiFi 常年不稳，两个终端完全可能各自离线录入、随后再联网。
+// 这里不做"服务器说了算"，而是让两副本按确定性规则合并成同一结果：
+//   · 记录 / 日志 / 告警：按 id 归并，同 id 用 (lamport, origin, 规范JSON) 定序
+//   · 预警状态：按业务单调性取"更靠后"的状态（pending < accepted < arrived < 处置）
+//   · supersededBy / reminded 等标记：只增不减（grow-only）
+//   · 标量（班次/字号）：确定性仲裁（两端取同一个值），由业务流程避免并发切班
+// 合并函数必须幂等、可交换、可结合 —— 否则两副本永远收敛不到同一状态。
+// ---------------------------------------------------------------------------
+
+/** Lamport 逻辑时钟：每次本地写操作递增，用于跨副本定序。 */
+export function tick(state) {
+  state.clock = (Number(state.clock) || 0) + 1;
+  return state.clock;
+}
+
+/** 总序比较：必须确定，否则两端会各自选出不同的"赢家"。 */
+function compareVersion(a, b) {
+  const la = Number(a?.lamport) || 0;
+  const lb = Number(b?.lamport) || 0;
+  if (la !== lb) return la < lb ? -1 : 1;
+  const oa = String(a?.origin ?? '');
+  const ob = String(b?.origin ?? '');
+  if (oa !== ob) return oa < ob ? -1 : 1;
+  const ja = canonical(a);
+  const jb = canonical(b);
+  if (ja === jb) return 0;
+  return ja < jb ? -1 : 1;
+}
+
+const pickLatest = (a, b) => (compareVersion(a, b) >= 0 ? a : b);
+const pickCanonicalMax = (a, b) => (canonical(a) < canonical(b) ? b : a);
+
+function sortById(list) {
+  return list.slice().sort((x, y) => {
+    const a = String(x.id ?? '');
+    const b = String(y.id ?? '');
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
+  });
+}
+
+function mergeRecords(listA, listB) {
+  const map = new Map();
+  // 同一侧也可能出现重复 id（历史脏数据 / 旧版本 id 生成有碰撞），
+  // 先用同一套定序规则归一，保证"单侧重复"在两端合并时也收敛。
+  for (const record of listA) {
+    const existing = map.get(record.id);
+    map.set(record.id, existing ? { ...pickLatest(existing, record) } : record);
+  }
+  for (const record of listB) {
+    const existing = map.get(record.id);
+    if (!existing) { map.set(record.id, record); continue; }
+    const winner = { ...pickLatest(existing, record) };
+    const marks = [existing.supersededBy, record.supersededBy].filter(Boolean).sort();
+    if (marks.length) {
+      winner.supersededBy = marks.at(-1);
+      // 时间戳也必须确定性取值：否则两端各自保留自己的本地时间，永远收敛不了
+      winner.supersededAt = [existing.supersededAt, record.supersededAt].filter(Boolean).sort().at(-1) || '';
+    }
+    map.set(record.id, winner);
+  }
+  return sortById([...map.values()]);
+}
+
+const ALERT_RANK = { pending: 0, accepted: 1, arrived: 2, resolved: 3, false_alarm: 3 };
+
+function mergeAlerts(listA, listB) {
+  const map = new Map();
+  for (const alert of listA) map.set(alert.id, alert);
+  for (const alert of listB) {
+    const existing = map.get(alert.id);
+    if (!existing) { map.set(alert.id, alert); continue; }
+    const ra = ALERT_RANK[existing.status] ?? -1;
+    const rb = ALERT_RANK[alert.status] ?? -1;
+    const winner = ra !== rb ? (ra > rb ? existing : alert) : pickLatest(existing, alert);
+    const timeline = new Map();
+    for (const step of [...(existing.timeline || []), ...(alert.timeline || [])]) {
+      timeline.set(String(step.time) + '|' + String(step.text), step);
+    }
+    map.set(alert.id, { ...winner, timeline: [...timeline.values()] });
+  }
+  return sortById([...map.values()]);
+}
+
+function mergeBeds(listA, listB) {
+  const map = new Map(listA.map(bed => [bed.id, bed]));
+  for (const bed of listB) {
+    const existing = map.get(bed.id);
+    if (!existing) { map.set(bed.id, bed); continue; }
+    const a = Number(existing.roundState?.lamport) || 0;
+    const b = Number(bed.roundState?.lamport) || 0;
+    map.set(bed.id, a !== b ? (a > b ? existing : bed) : pickCanonicalMax(existing, bed));
+  }
+  return sortById([...map.values()]);
+}
+
+function mergeHandoffs(listA, listB) {
+  const map = new Map(listA.map(handoff => [handoff.version, handoff]));
+  for (const handoff of listB) {
+    const existing = map.get(handoff.version);
+    if (!existing) { map.set(handoff.version, handoff); continue; }
+    const merged = { ...existing };
+    const a = Number(existing.receivedLamport) || 0;
+    const b = Number(handoff.receivedLamport) || 0;
+    const signed = a !== b ? (a > b ? existing : handoff) : null;
+    if (signed) {
+      merged.receivedAt = signed.receivedAt;
+      merged.receiver = signed.receiver;
+      merged.receivedLamport = signed.receivedLamport;
+      merged.receivedBy = signed.receivedBy;
+    }
+    if (existing.hashFull !== handoff.hashFull) {
+      merged.hashFull = canonical(existing.hashFull) < canonical(handoff.hashFull) ? handoff.hashFull : existing.hashFull;
+      merged.conflict = 'hash-mismatch';
+    }
+    map.set(handoff.version, merged);
+  }
+  return [...map.values()].sort((x, y) => x.version - y.version);
+}
+
+function mergeAliases(listA, listB) {
+  const map = new Map();
+  for (const alias of [...listA, ...listB]) map.set(alias.alias + '|' + alias.by, alias);
+  return [...map.values()].sort((x, y) => ((x.alias + x.by) < (y.alias + y.by) ? -1 : 1));
+}
+
+/**
+ * 合并后归一化"当前值"：同一床同一日同一项若出现多个版本（典型是两端各自离线录入），
+ * 保留定序最大者，其余打 supersededBy。否则 currentRecords 只能靠数组顺序猜，
+ * 语义上不可接受。
+ */
+function normalizeSupersedes(records) {
+  const groups = new Map();
+  for (const record of records) {
+    if (!REQUIRED.includes(record.kind)) continue;
+    const key = record.bed + '|' + record.date + '|' + record.kind;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const winner = list.reduce((best, item) => (compareVersion(item, best) > 0 ? item : best));
+    for (const item of list) {
+      if (item.id === winner.id) continue;
+      item.supersededBy = item.supersededBy || winner.id;
+      item.supersededAt = item.supersededAt || winner.timestamp || '';
+    }
+  }
+  return records;
+}
+
+/** 合并两个离线副本：幂等 / 交换 / 结合，任意合并顺序都收敛到同一状态。 */
+export function mergeStates(a, b) {
+  const merged = JSON.parse(JSON.stringify(a));
+  merged.clock = Math.max(Number(a.clock) || 0, Number(b.clock) || 0);
+  merged.revision = Math.max(Number(a.revision) || 0, Number(b.revision) || 0);
+  merged.records = normalizeSupersedes(mergeRecords(a.records || [], b.records || []));
+  merged.alerts = mergeAlerts(a.alerts || [], b.alerts || []);
+  merged.beds = mergeBeds(a.beds || [], b.beds || []);
+  merged.handoffs = mergeHandoffs(a.handoffs || [], b.handoffs || []);
+  merged.roundLogs = sortById(mergeRecords(a.roundLogs || [], b.roundLogs || []));
+  merged.crossFloorLogs = sortById(mergeRecords(a.crossFloorLogs || [], b.crossFloorLogs || []));
+  merged.devices = sortById((() => {
+    const map = new Map((a.devices || []).map(device => [device.id, device]));
+    for (const device of b.devices || []) {
+      const existing = map.get(device.id);
+      map.set(device.id, existing ? pickCanonicalMax(existing, device) : device);
+    }
+    return [...map.values()];
+  })());
+  merged.publicZones = (() => {
+    const map = new Map((a.publicZones || []).map(zone => [zone.id, zone]));
+    for (const zone of b.publicZones || []) {
+      const existing = map.get(zone.id);
+      if (!existing) { map.set(zone.id, zone); continue; }
+      const winner = pickCanonicalMax(existing, zone);
+      const reminded = Boolean(existing.reminded || zone.reminded);
+      map.set(zone.id, { ...winner, reminded, remindedAt: reminded ? (existing.remindedAt || zone.remindedAt || '') : '' });
+    }
+    return sortById([...map.values()]);
+  })();
+  merged.aliases = mergeAliases(a.aliases || [], b.aliases || []);
+  merged.falseAlarmStats = pickCanonicalMax(a.falseAlarmStats, b.falseAlarmStats);
+  merged.floor = String(a.floor ?? '') === String(b.floor ?? '') ? a.floor : pickCanonicalMax(a.floor, b.floor);
+  merged.shift = pickCanonicalMax(a.shift, b.shift);
+  merged.font = pickCanonicalMax(a.font ?? '', b.font ?? '');
+  return merged;
+}
+
+/**
+ * 两副本是否已收敛到同一状态。
+ * 比较时剔除 deviceId —— 它是"这台设备是谁"的本地身份，不属于共享状态；
+ * 若把它算进一致性，两个节点永远不可能"相等"。
+ */
+export function replicasConverged(a, b) {
+  const strip = state => canonical({ ...state, deviceId: null });
+  return strip(a) === strip(b);
+}
+
+/** 收敛性自检：同一对副本按两种顺序合并，结果必须一致。 */
+export function checkConvergence(a, b) {
+  const ab = mergeStates(a, b);
+  const ba = mergeStates(b, a);
+  const aa = mergeStates(a, a);
+  return {
+    commutative: replicasConverged(ab, ba),
+    idempotent: replicasConverged(mergeStates(aa, aa), aa),
+    left: ab,
+    right: ba
+  };
 }

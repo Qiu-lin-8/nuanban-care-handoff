@@ -1,0 +1,11 @@
+﻿# 本地依赖 / 模型 / 构建产物（不入库）
+.vendor/
+models/
+.npm-cache/
+.pipdl/
+.tmp/
+node_modules/
+server/data.db
+server/data.db-*
+server/*-export.json
+asr/vendor/

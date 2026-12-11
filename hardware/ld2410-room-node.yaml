@@ -1,0 +1,137 @@
+# 暖伴 · 房间感知节点（1F-101 / 9 床）
+#
+# 烧录：esphome run ld2410-room-node.yaml
+# 关键设计：topic_prefix 按楼层+房间隔离，1F 终端只订阅 care/1F/#，
+#          跨层信号在 MQTT 层就进不来 —— 这就是"防串层"的技术落地。
+
+substitutions:
+  node_name: nuanban-1f-101
+  room: "101"
+  bed: "9"
+  floor: "1F"
+
+esphome:
+  name: ${node_name}
+  friendly_name: "暖伴 ${floor}-${room} 房间节点"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: "REPLACE_WITH_32_BYTE_BASE64_KEY"
+
+ota:
+  - platform: esphome
+    password: "REPLACE_WITH_OTA_PASSWORD"
+
+wifi:
+  ssid: "REPLACE_WIFI_SSID"
+  password: "REPLACE_WIFI_PASSWORD"
+  ap:
+    ssid: "nuanban-fallback"
+
+captive_portal:
+
+mqtt:
+  broker: "192.168.1.10"          # 院内 MQTT（Mosquitto / EMQX）
+  username: "care-node"
+  password: "REPLACE_MQTT_PASSWORD"
+  topic_prefix: "care/${floor}/room${room}"
+  birth_message:
+    topic: "care/${floor}/room${room}/status"
+    payload: "online"
+  will_message:
+    topic: "care/${floor}/room${room}/status"
+    payload: "offline"            # 离线 → 后端自动切 30 分钟人工兜底
+
+# ---- 毫米波雷达：LD2410C --------------------------------------------------
+uart:
+  id: uart_radar
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  id: radar
+  uart_id: uart_radar
+
+binary_sensor:
+  - platform: ld2410
+    ld2410_id: radar
+    has_target:
+      name: "房间有人"
+    has_moving_target:
+      name: "有人在移动"
+    has_still_target:
+      name: "有人静止"          # ← 核心：静止存在，PIR 做不到
+
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "卫生间门磁"
+    device_class: door
+
+  - platform: gpio
+    pin:
+      number: GPIO5
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "床头呼叫按键"
+    filters:
+      - delayed_on: 40ms        # 消抖，避免误触
+
+sensor:
+  - platform: ld2410
+    ld2410_id: radar
+    moving_distance:
+      name: "移动目标距离"
+    still_distance:
+      name: "静止目标距离"
+    detection_distance:
+      name: "探测距离"
+
+  # 停滞时长（分钟）：从"静止"变"有人"开始累计，用于 10/20 分钟分级升级
+  - platform: template
+    name: "静止时长(分钟)"
+    id: still_minutes
+    unit_of_measurement: min
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      if (id(radar).has_still_target()) {
+        return (float) id(still_minutes).state + 1.0f;
+      }
+      return 0.0f;
+
+number:
+  - platform: ld2410
+    ld2410_id: radar
+    max_move_distance_gate:
+      name: "最大移动探测门限"
+    max_still_distance_gate:
+      name: "最大静止探测门限"
+
+select:
+  - platform: ld2410
+    ld2410_id: radar
+    distance_resolution:
+      name: "距离分辨率"
+
+switch:
+  - platform: ld2410
+    ld2410_id: radar
+    engineering_mode:
+      name: "工程调试模式"      # 调参时开，正式运行关掉省电
+
+# 注意：不要把 room/bed 写死在固件里做业务判断。
+# 业务侧（后端）以 gateway 前缀 + 床位 floor 做校验，固件只负责可靠上报。

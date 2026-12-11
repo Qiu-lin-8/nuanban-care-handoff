@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  domain:
+    name: 领域层单测 + 举证链校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # 注意：用 node <file> 直接执行，而不是 node --test <dir>。
+      # 后者会为每个测试文件 spawn 子进程，在受限环境（如本地沙箱）会 EPERM；
+      # 直接执行文件时 node:test 在同进程内运行，行为一致且更快。
+      - name: 领域层单测
+        run: node tests/domain.test.mjs
+
+      - name: 端侧 VAD 算法测试
+        run: node tests/vad.test.mjs
+
+      - name: CRDT 收敛性测试
+        run: node tests/crdt.test.mjs
+
+      - name: 高级算法测试（Merkle / CUSUM / 2-opt）
+        run: node tests/advanced.test.mjs
+
+      - name: 举证链自检（含篡改检测）
+        run: node scripts/verify-chain.mjs
+
+      - name: 静态站点无构建检查（确认零依赖承诺）
+        run: |
+          test -f index.html
+          test -f app.js
+          test -f domain.js
+          test -f style.css
+          test -f showcase.html
+          test -f .nojekyll
+          echo "静态入口齐备"

@@ -5,10 +5,14 @@ import {
   nowClock, roundStatus, currentRecords, todayCountLogs, completion, vitalAnomaly, bedTrends,
   vitalsSeries, totals, parseUtterance, validateEntry, checkOffRound, saveBatch, triggerDemoAlert,
   simulateCrossFloor, valueText, rememberAlias, draftHandoff, auditHash, publishHandoff,
-  receiveHandoff, speechText, buildAuditCsv
+  receiveHandoff, speechText, buildAuditCsv, monthDay, verifyChain,
+  planRound, buildDisclosurePackage, verifyMerkleProof, recordLeafHash, cusumTrend,
+  mergeStates, checkConvergence, replicasConverged
 } from './domain.js';
 
-const KEY = 'nuanban-care-demo-v2';
+// v3：业务日期改为按本机日历推导，旧版（写死 2026-12-04）的本地数据不再兼容。
+const KEY = 'nuanban-care-demo-v3';
+const DRAFT_KEY = KEY + '-draft';
 const main = document.querySelector('#main');
 const sheet = document.querySelector('#sheet');
 const nav = document.querySelector('#navigation');
@@ -65,7 +69,7 @@ let historyBed = '';
 let historyDate = '';
 let historyMode = 'all'; // all | records | rounds | alerts
 let entry = null;
-let preview = null;
+let preview = readDraft();
 let activeAlertSheetId = '';
 let lastBlockedBanner = null;
 let recognizer = null;
@@ -87,8 +91,11 @@ const tag = (label, style = '') => '<span class="tag ' + style + '">' + e(label)
 const empty = message => '<p class="empty">' + e(message) + '</p>';
 const labelBed = id => bedCode(state, id) + ' 床';
 const padCode = code => /^\d$/.test(String(code)) ? '0' + code : String(code);
-const today = '12 月 4 日';
-const dateHeading = iso => iso === BUSINESS_DATE ? '今天 · 12 月 4 日' : iso === PREV_DATE ? '昨天 · 12 月 3 日' : iso === PREV2_DATE ? '前天 · 12 月 2 日' : iso;
+const today = monthDay(BUSINESS_DATE);
+const dateHeading = iso => iso === BUSINESS_DATE ? '今天 · ' + monthDay(iso)
+  : iso === PREV_DATE ? '昨天 · ' + monthDay(iso)
+    : iso === PREV2_DATE ? '前天 · ' + monthDay(iso)
+      : iso;
 const dateTime = iso => iso ? new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
 }).format(new Date(iso)) : '';
@@ -96,6 +103,47 @@ const fmtSec = sec => {
   const s = Math.max(0, Math.floor(sec));
   return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 };
+
+/**
+ * 下一轮巡视路线卡：逾期床是硬约束（必须最先去），其余按最近邻 + 2-opt 缩短步行。
+ * 数字都是当场算出来的，不是写死的文案。
+ */
+function roundPlanCard() {
+  let plan;
+  try {
+    plan = planRound(state);
+  } catch { return ''; }
+  if (!plan.count) return '';
+  const chips = plan.order.map(stop =>
+    '<span class="tag ' + (stop.urgent ? 'danger' : '') + '" title="' + e(stop.status + ' · 距上一站 ' + stop.legMeters + ' 米') + '">' +
+      e(stop.code) + ' 床 · ' + stop.legMeters + ' m' + (stop.urgent ? ' · 逾期' : '') +
+    '</span>'
+  ).join('');
+  const verdict = plan.savedMeters > 0
+    ? '比按护理等级顺序逐个走省 <b>' + plan.savedMeters + ' 米</b>'
+    : '本层 ' + plan.count + ' 床已是理论最短（无绕路空间）';
+  return '<section class="notice notice-row" aria-label="下一轮巡视建议路线">' +
+    '<div style="flex:1;min-width:0">' +
+      '<b>下一轮巡视建议 · ' + plan.count + ' 站</b>' +
+      '<p style="font-size:.8rem;margin:.2rem 0 0">' +
+        '逾期优先 + 最近邻 2-opt：全程 <b>' + plan.totalMeters + ' 米</b>（约 ' + plan.walkMinutes + ' 分钟步行），' + (plan.urgentCount ? '<b>' + plan.urgentCount + ' 张逾期已置顶</b>，' : '') + verdict +
+      '</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem">' + chips + '</div>' +
+    '</div>' +
+    button('open-route', '为什么这样走', '', 'sm secondary') +
+  '</section>';
+}
+
+/** 预警在台账里的"结果"文案：必须与真实 status 对齐，不能一律叫"处置中"。 */
+function alertOutcomeText(alert) {
+  if (!alert) return '';
+  if (alert.status === 'false_alarm') return '误报（' + (alert.falseReason || '原因待补') + '）';
+  if (alert.status === 'resolved') return alert.resolution || '已处置闭环';
+  if (alert.status === 'pending') return '待接单（尚未响应）';
+  if (alert.status === 'accepted') return '已接单 · 赶往中';
+  if (alert.status === 'arrived') return '已到场 · 待处置';
+  return alert.resolution || '状态未知';
+}
 
 function compactValue(kind, value, bed = null) {
   if (!value) return '待确认';
@@ -128,6 +176,26 @@ async function change(mutator) {
     return result;
   };
   return navigator.locks ? navigator.locks.request(KEY, commit) : commit();
+}
+
+/** 交接草稿落盘：刷新/切页面不再丢；sourceRevision 变化时自动作废（避免签收旧稿）。 */
+function readDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.sourceRevision === state.revision) return parsed;
+    localStorage.removeItem(DRAFT_KEY);
+  } catch { /* 忽略损坏草稿 */ }
+  return null;
+}
+
+function stashDraft(value) {
+  preview = value;
+  try {
+    if (value) localStorage.setItem(DRAFT_KEY, JSON.stringify(value));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch { /* 存储不可用时仅保留内存态 */ }
 }
 
 function announce(message) {
@@ -371,6 +439,7 @@ function board() {
         : '') +
     '</div>' +
     guardStrip() +
+    roundPlanCard() +
     '<div class="section-title">' +
       '<h2>床位记录</h2>' +
       '<span class="saved-pill">' + ICONS.nfc + ' 照护即打卡 · 已省 <b class="num">' + count.savedTrips + '</b> 次折返</span>' +
@@ -831,6 +900,10 @@ function settings() {
           button('open-audit', ICONS.print + '预览审计台账', '', 'secondary') +
           button('reset', '重置模拟数据', '', 'danger') +
         '</div>' +
+        '<div class="button-row">' + button('open-crdt', ICONS.users + '双终端离线协同演示（CRDT）', '', 'secondary full') + '</div>' +
+        '<p class="muted" style="font-size:.76rem">模拟两台设备各自离线录入、随后联网合并：记录一条不丢、冲突按确定规则收敛，两个合并顺序结果必须完全一致。</p>' +
+        '<div class="button-row">' + button('open-asr', ICONS.mic + '端侧语音前端（VAD 自动断句，纯本地）', '', 'secondary full') + '</div>' +
+        '<p class="muted" style="font-size:.76rem">语音在浏览器内完成分帧、能量/零交叉分析与自动断句，音频不发出任何网络请求；可现场打开开发者工具 Network 面板核对。</p>' +
       '</section>' +
     '</div>';
 }
@@ -1163,8 +1236,9 @@ function drawEntry() {
       '</article>';
   }).join('');
 
-  const showReview = entry.entries.some(field => field.kind === 'event');
-  const canPromoteAnomaly = !entry.correction && !showReview && anomalyItems.length > 0;
+  // 复核门控覆盖两类高风险输入：不适自述(event) 与 超标体征 —— 后者此前漏了门控。
+  const showReview = entry.entries.some(field => field.kind === 'event') || anomalyItems.length > 0;
+  const canPromoteAnomaly = !entry.correction && !entry.entries.some(field => field.kind === 'event') && anomalyItems.length > 0;
   const canAdd = !entry.correction;
   const remainingKinds = Object.keys(FIELDS).filter(kind => !entry.entries.some(field => field.kind === kind));
   const known = state.records.filter(record => record.bed === entry.bed && record.date === entry.date && record.batch !== entry.correction?.batch);
@@ -1192,8 +1266,8 @@ function drawEntry() {
 
   const meta =
     '<label>发生日期<select id="entry-date">' +
-      option(BUSINESS_DATE, '今天 · 12 月 4 日', entry.date) +
-      option(PREV_DATE, '昨天 · 12 月 3 日', entry.date) +
+      option(BUSINESS_DATE, dateHeading(BUSINESS_DATE), entry.date) +
+      option(PREV_DATE, dateHeading(PREV_DATE), entry.date) +
     '</select></label>' +
     (entry.entries.some(field => field.kind !== 'event')
       ? '<label>日常记录来源<select id="entry-source">' + sources.map(source => option(source, source, entry.source)).join('') + '</select></label>'
@@ -1431,6 +1505,167 @@ function showCrossFloorSheet() {
   ));
 }
 
+/** 路线详情：把"为什么这样走"摊开，算法可解释比结果好看更重要。 */
+function showRouteSheet() {
+  activeAlertSheetId = '';
+  const plan = planRound(state);
+  const rows = plan.order.map((stop, index) =>
+    '<div class="kv-row">' +
+      '<span class="num">' + (index + 1) + '</span>' +
+      '<b>' + e(stop.code) + ' 床 · ' + e(stop.room) + ' 房</b>' +
+      '<span class="muted">' + e(stop.level) + '</span>' +
+      tag(stop.urgent ? '逾期优先' : stop.status === 'window' ? '弹性窗' : '常规', stop.urgent ? 'danger' : 'subtle') +
+      '<span class="muted num">+' + stop.legMeters + ' m</span>' +
+    '</div>'
+  ).join('');
+  displaySheet(frame('下一轮巡视路线 · 为什么这样走',
+    '<div class="stats">' +
+      '<div class="stat"><b>' + plan.totalMeters + '</b><span>优化后米数</span></div>' +
+      '<div class="stat"><b>' + plan.baselineMeters + '</b><span>等级顺序米数</span></div>' +
+      '<div class="stat stat-done"><b>' + plan.savedMeters + '</b><span>省下米数</span></div>' +
+    '</div>' +
+    '<p class="muted" style="font-size:.82rem">' +
+      '规则：逾期床是<b>硬约束</b>必须最先覆盖；其余站点用<b>最近邻</b>初始化，再做 <b>2-opt</b> 局部翻转消除交叉路径。' +
+      '相邻房间按中心距 4 米、步行速度 55 米/分估算。' +
+    '</p>' +
+    '<div class="stack" style="gap:.4rem">' + rows + '</div>' +
+    '<p class="muted" style="font-size:.78rem">护士站（虚拟房号 100）出发，预计步行 ' + plan.walkMinutes + ' 分钟；不含每站照护操作时间。</p>' +
+    scalingBlock(),
+    { badge: tag(plan.urgentCount + ' 张逾期', plan.urgentCount ? 'danger' : 'ok'), padEnd: true }
+  ));
+}
+
+/**
+ * 规模化测算：4 床没有绕路空间，看不出 2-opt 的价值。
+ * 这里用一组合成的 8 床布局现场跑同一套算法，明确标注"模拟"。
+ */
+function scalingBlock() {
+  const levels = ['四级', '三级', '二级', '一级'];
+  const beds = Array.from({ length: 8 }, (_, index) => ({
+    id: 'sim' + index,
+    code: String(index + 1),
+    room: String(110 + index * 2),   // 隔一间取一间，人为制造绕路
+    floor: '1F',
+    level: levels[index % levels.length],
+    active: true,
+    roundState: { elapsedMin: index % 3 === 0 ? 120 : 10, lastAt: '08:00', countToday: 1, savedTrips: 0 }
+  }));
+  let simulated;
+  try {
+    simulated = planRound({ floor: '1F', beds, devices: [], records: [] });
+  } catch { return ''; }
+  const pct = simulated.baselineMeters ? Math.round((simulated.savedMeters / simulated.baselineMeters) * 100) : 0;
+  return '<div class="notice" style="margin-top:.5rem">' +
+    '<b>规模化测算（模拟 8 床 · 房间隔一间取一间）</b>' +
+    '<p style="font-size:.78rem;margin:.25rem 0 0">' +
+      '按护理等级顺序逐个走 <b>' + simulated.baselineMeters + ' 米</b> → 2-opt 优化后 <b>' + simulated.totalMeters + ' 米</b>，' +
+      '省 <b>' + simulated.savedMeters + ' 米（' + pct + '%）</b>。床位数越多、房号越分散，收益越大。' +
+    '</p>' +
+  '</div>';
+}
+
+/**
+ * 双终端离线协同演示：
+ * 两台设备从同一基线各自离线操作（含一处刻意冲突），然后联网双向合并，
+ * 现场比较 a⊕b 与 b⊕a 是否一致 —— 这就是"收敛"的可视化证明。
+ */
+function runCrdtDemo() {
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const a = clone(state);
+  const b = clone(state);
+  a.deviceId = 'A-前台终端';
+  b.deviceId = 'B-值班平板';
+
+  const draftOf = (id, bed, kind, value, note) => ({
+    id, bed, date: BUSINESS_DATE,
+    entries: [{ kind, value, source: '护理员观察', period: '下午' }],
+    quote: note, input: note, reviewed: true, autoCheckRound: false
+  });
+
+  saveBatch(a, draftOf('crdt-a-1', '9', 'temp', { celsius: 37.4 }, 'A 端离线：9 床体温 37.4'));
+  checkOffRound(a, '9', { reason: 'A 端离线核销', via: '离线缓存' });
+  saveBatch(b, draftOf('crdt-b-1', '8', 'bp', { systolic: 126, diastolic: 78 }, 'B 端离线：8 床血压 126/78'));
+  checkOffRound(b, '8', { reason: 'B 端离线核销', via: '离线缓存' });
+  saveBatch(b, draftOf('crdt-b-2', '9', 'temp', { celsius: 36.9 }, 'B 端离线：9 床体温 36.9'));
+
+  const check = checkConvergence(a, b);
+  const merged = check.left;
+  const temp9 = currentRecords(merged, '9').get('temp');
+  return { a, b, check, merged, temp9 };
+}
+
+function showCrdtSheet() {
+  activeAlertSheetId = '';
+  let demo;
+  try { demo = runCrdtDemo(); } catch (error) {
+    displaySheet(frame('双终端离线协同', '<p class="muted">演示失败：' + e(error.message) + '</p>'));
+    return;
+  }
+  const { a, b, check, temp9 } = demo;
+  const addedA = a.records.length - state.records.length;
+  const addedB = b.records.length - state.records.length;
+  const convergent = check.commutative && check.idempotent;
+  const rows =
+    '<div class="kv-list">' +
+      '<div class="kv-row"><span class="muted">A 端离线新增</span><b>' + addedA + ' 条记录 · ' + (a.roundLogs.length - state.roundLogs.length) + ' 次核销</b></div>' +
+      '<div class="kv-row"><span class="muted">B 端离线新增</span><b>' + addedB + ' 条记录 · ' + (b.roundLogs.length - state.roundLogs.length) + ' 次核销</b></div>' +
+      '<div class="kv-row"><span class="muted">合并后总记录</span><b>' + demo.merged.records.length + ' 条（基线 ' + state.records.length + '）</b></div>' +
+      '<div class="kv-row"><span class="muted">a⊕b 与 b⊕a</span>' + tag(convergent ? '逐字节一致' : '不一致！', convergent ? 'ok' : 'danger') + '</div>' +
+      '<div class="kv-row"><span class="muted">幂等（重传同一副本）</span>' + tag(check.idempotent ? '状态不变' : '发生变化', check.idempotent ? 'ok' : 'danger') + '</div>' +
+      '<div class="kv-row"><span class="muted">9 床体温最终值</span><b>' + (temp9 ? Number(temp9.value.celsius).toFixed(1) + ' ℃' : '—') + '（' + e(temp9?.origin || '—') + '）</b></div>' +
+    '</div>' +
+    '<div class="notice' + (convergent ? '' : ' danger') + '">' +
+      '<b>' + (convergent ? '收敛证明：两种合并顺序结果完全相同' : '收敛失败：请检查合并规则') + '</b>' +
+      '<p style="font-size:.78rem;margin:.25rem 0 0">' +
+        '两端同时录了 9 床体温（37.4 与 36.9）。合并按 <b>(Lamport 时钟, 设备标识)</b> 定序，' +
+        '落败的那条不会消失，而是保留在记录里并可被追溯 —— 这正是"不丢数据"的含义。' +
+      '</p>' +
+    '</div>' +
+    '<p class="muted" style="font-size:.76rem">合并满足幂等 / 交换 / 结合三条性质，因此断网重连、重复上传、乱序同步，都不会让两端出现分歧状态。</p>';
+  displaySheet(frame('双终端离线协同（CRDT）',
+    rows +
+    '<div class="button-row">' + button('rerun-crdt', '再跑一次', '', 'secondary full') + '</div>',
+    { badge: tag(convergent ? '已收敛' : '未收敛', convergent ? 'ok' : 'danger'), padEnd: true }
+  ));
+}
+
+/**
+ * 选择性披露举证包：只给"一条记录 + 兄弟路径 + 根哈希"，
+ * 第三方可验证该记录在册且未被改动，但看不到其他老人的任何数据。
+ */
+function showDisclosureSheet() {
+  activeAlertSheetId = '';
+  const records = state.records.filter(record => record.date === BUSINESS_DATE && record.kind !== 'event');
+  const latest = records.at(-1);
+  if (!latest) {
+    displaySheet(frame('选择性披露举证包', '<p class="muted">当前业务日暂无可披露的记录。</p>'));
+    return;
+  }
+  const pkg = buildDisclosurePackage(state, latest.id);
+  const json = JSON.stringify(pkg, null, 2);
+  displaySheet(frame('选择性披露举证包 · Merkle Proof',
+    '<p class="muted" style="font-size:.82rem">' +
+      '把这份 JSON 交给家属、监管或保险：他们只需重算兄弟路径，就能确认「' +
+      e(labelBed(pkg.record.bed)) + ' 的' + e(FIELDS[pkg.record.kind] || pkg.record.kind) +
+      '记录确实在册且未被改动」，而<b>看不到另外 ' + (pkg.leafCount - 1) + ' 条记录的任何内容</b>。' +
+    '</p>' +
+    '<div class="kv-list">' +
+      '<div class="kv-row"><span class="muted">业务日</span><b>' + e(pkg.businessDate) + '</b></div>' +
+      '<div class="kv-row"><span class="muted">当日记录数</span><b>' + pkg.leafCount + '</b></div>' +
+      '<div class="kv-row"><span class="muted">Merkle 根</span><b class="num" style="font-size:.72rem;word-break:break-all">' + pkg.root.slice(0, 32) + '…</b></div>' +
+      '<div class="kv-row"><span class="muted">证明路径长度</span><b>' + pkg.path.length + ' 层（log₂ 量级）</b></div>' +
+      '<div class="kv-row"><span class="muted">自检结果</span>' + tag(pkg.verified ? '验证通过' : '验证失败', pkg.verified ? 'ok' : 'danger') + '</div>' +
+    '</div>' +
+    '<pre id="disclosure-json" style="font-size:.66rem;max-height:34vh;overflow:auto;background:rgba(0,0,0,.28);padding:.6rem;border-radius:.6rem;white-space:pre-wrap;word-break:break-all">' + e(json) + '</pre>' +
+    '<div class="button-row">' + button('copy-disclosure', '复制举证包', '', 'primary full') + '</div>' +
+    '<label><span class="label-title">第三方验真：粘贴任意举证包 JSON</span>' +
+      '<textarea id="disclosure-input" rows="4" placeholder="粘贴上面的 JSON（或恶意篡改后的版本），点下面按钮验证"></textarea>' +
+    '</label>' +
+    button('verify-disclosure', '独立验真（不依赖本机记录）', '', 'secondary full'),
+    { badge: tag('零知识式披露', 'ok'), padEnd: true }
+  ));
+}
+
 function buildAuditHtml(handoff) {
   const counts = totals(state);
   const g = handoff?.items?.guardStats ?? summaryItems(state).guardStats;
@@ -1484,7 +1719,7 @@ function buildAuditHtml(handoff) {
       : '') +
     (state.alerts.length
       ? '<div class="audit-sec"><h4>非视觉预警响应 SLA 记录</h4>' +
-          state.alerts.map(a => '<p>• <b>' + e(a.createdClock + ' ' + labelBed(a.bed) + ' ' + a.kind) + '</b>：' + (a.responseSec != null ? a.responseSec + '秒到场，' : '') + e(a.status === 'false_alarm' ? '误报（' + a.falseReason + '）' : a.resolution || '处置中') + '</p>').join('') +
+          state.alerts.map(a => '<p>• <b>' + e(a.createdClock + ' ' + labelBed(a.bed) + ' ' + a.kind) + '</b>：' + (a.responseSec != null ? a.responseSec + '秒到场，' : '') + e(alertOutcomeText(a)) + '</p>').join('') +
         '</div>'
       : '') +
     '<div class="audit-sign">' +
@@ -1496,7 +1731,20 @@ function buildAuditHtml(handoff) {
 
 function showAuditReport() {
   activeAlertSheetId = '';
-  const latest = preview || state.handoffs.at(-1) || null;
+  // 无草稿、无已发布交接单时（例如刚重置过），用当前数据合成一份"未发布预览"，
+  // 否则 buildAuditHtml(null) 会抛错，按钮点了没反应。
+  const published = state.handoffs.at(-1) || null;
+  const latest = preview || published || {
+    ...draftHandoff(state),
+    version: 0,
+    publishedAt: '',
+    author: role(state),
+    receivedAt: '',
+    receiver: '',
+    hash: '',
+    hashFull: '',
+    preview: true
+  };
   const html = buildAuditHtml(latest);
   printSheet.innerHTML = html;
   displaySheet(frame('民政 / 保险举证级审计台账',
@@ -1504,8 +1752,10 @@ function showAuditReport() {
     '<div class="button-row" style="display:grid;grid-template-columns:1fr 1fr">' +
       button('print-audit', ICONS.print + '打印 / 存为 PDF', '', 'primary') +
       button('export-csv', ICONS.download + '导出 CSV 表格', '', 'secondary') +
-    '</div>',
-    { badge: tag('可追溯留痕', 'ok'), padEnd: true }
+    '</div>' +
+    '<div class="button-row">' + button('open-disclosure', ICONS.shield + '生成选择性披露证明（Merkle Proof）', '', 'secondary full') + '</div>' +
+    '<p class="muted" style="font-size:.74rem">举证链保证「整本台账未被改动」；Merkle 证明保证「只披露一条、其余零泄露」——两者互补。</p>',
+    { badge: tag(latest.preview ? '未发布预览' : '可追溯留痕', latest.preview ? 'subtle' : 'ok'), padEnd: true }
   ));
 }
 
@@ -1955,6 +2205,33 @@ const actions = {
   },
   'dismiss-blocked'() { lastBlockedBanner = null; render(); },
   'open-cross-floor'() { showCrossFloorSheet(); },
+  'open-route'() { showRouteSheet(); },
+  'open-disclosure'() { showDisclosureSheet(); },
+  'open-crdt'() { showCrdtSheet(); },
+  'rerun-crdt'() { showCrdtSheet(); },
+  'open-asr'() { window.location.href = './asr.html'; },
+  'copy-disclosure'() {
+    const text = sheet.querySelector('#disclosure-json')?.textContent || '';
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(
+      () => announce('举证包 JSON 已复制，交给第三方即可独立验真'),
+      () => announce('复制失败，请手动选中文本')
+    );
+  },
+  'verify-disclosure'() {
+    const raw = sheet.querySelector('#disclosure-input')?.value?.trim();
+    if (!raw) { announce('请先粘贴举证包 JSON'); return; }
+    try {
+      const pkg = JSON.parse(raw);
+      const ok = verifyMerkleProof(pkg.leafHash, pkg.path, pkg.root);
+      const leafOk = recordLeafHash({
+        id: pkg.record?.id, bed: pkg.record?.bed, kind: pkg.record?.kind, date: pkg.record?.date,
+        version: pkg.record?.version ?? 1, value: pkg.record?.value,
+        by: pkg.record?.by, timestamp: pkg.record?.timestamp
+      }) === pkg.leafHash;
+      announce(ok && leafOk ? '✅ 证明有效：该记录确实在册且未被改动' : '❌ 验证失败：记录或证明被改动过');
+    } catch { announce('举证包不是合法 JSON'); }
+  },
   async 'remind-zone'(zoneId) {
     await change(fresh => {
       const z = fresh.publicZones.find(item => item.id === zoneId);
@@ -2035,14 +2312,15 @@ const actions = {
   },
   generate() {
     const notes = preview?.notes;
-    preview = draftHandoff(state);
-    if (notes != null) preview.notes = notes;
+    const draft = draftHandoff(state);
+    if (notes != null) draft.notes = notes;
+    stashDraft(draft);
     render();
   },
   async publish() {
     const target = preview.toShift;
     await change(fresh => publishHandoff(fresh, preview));
-    preview = null;
+    stashDraft(null);
     render();
     announce('交接单已发布，等待「' + target + '」签收');
   },
@@ -2146,7 +2424,7 @@ const actions = {
     cancelSpeech();
     lastBlockedBanner = null;
     await change(fresh => Object.assign(fresh, createDemo()));
-    preview = null;
+    stashDraft(null);
     sheet.close();
     actions.nav('board');
     announce('已恢复演示起始数据');
@@ -2231,7 +2509,7 @@ shiftButton.addEventListener('click', async () => {
     await change(fresh => { fresh.shift = oppositeShift(fresh.shift); });
     if (sheet.open) sheet.close();
     cancelSpeech();
-    preview = null;
+    stashDraft(null);
     route = { tab: route.tab, filter: 'all', bed: '' };
     render();
     window.scrollTo(0, 0);

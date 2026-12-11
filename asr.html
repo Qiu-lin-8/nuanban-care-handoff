@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>暖伴 · 端侧语音前端（VAD 自动断句）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23091420'/%3E%3Cpath d='M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z' fill='%2334e0b0'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #05090d;
+      --panel: rgba(255, 255, 255, .04);
+      --line: rgba(255, 255, 255, .1);
+      --ink: #e8f4f1;
+      --muted: #8fa6a3;
+      --accent: #34e0b0;
+      --warn: #ffb347;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #0d2a26 0%, var(--bg) 60%);
+      color: var(--ink); padding: 24px 18px 60px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    h1 { font-size: 1.18rem; margin: 0; letter-spacing: .02em; }
+    .tagline { color: var(--muted); font-size: .82rem; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; margin-top: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button {
+      font: inherit; font-size: .86rem; color: var(--ink); cursor: pointer;
+      background: rgba(255, 255, 255, .06); border: 1px solid var(--line);
+      border-radius: 10px; padding: 9px 14px; transition: .18s;
+    }
+    button:hover { background: rgba(52, 224, 176, .14); border-color: rgba(52, 224, 176, .5); }
+    button.primary { background: rgba(52, 224, 176, .16); border-color: rgba(52, 224, 176, .55); }
+    button.on { background: rgba(255, 107, 107, .18); border-color: rgba(255, 107, 107, .5); }
+    canvas { width: 100%; height: 150px; display: block; border-radius: 10px; background: rgba(0, 0, 0, .35); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .stat b { display: block; font-size: 1.16rem; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: .74rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .84rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; font-size: .76rem; }
+    td.num { font-variant-numeric: tabular-nums; }
+    .hint { color: var(--muted); font-size: .78rem; line-height: 1.6; }
+    .state { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .dot.live { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .dot.speech { background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+    code { background: rgba(255, 255, 255, .07); padding: 1px 5px; border-radius: 5px; font-size: .78rem; }
+    .banner {
+      margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(52, 224, 176, .08); border: 1px solid rgba(52, 224, 176, .32);
+      font-size: .82rem; line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>端侧语音前端 · VAD 自动断句</h1>
+    <span class="tagline">纯本地计算 · 无模型下载 · 无网络请求</span>
+  </header>
+
+  <div class="banner">
+    <b>这一页在证明什么</b>：护理员说一句话，系统要自己判断"从哪一秒说到哪一秒"，
+    而不是让 55 岁的护工按一下开始、再按一下结束。这里的
+    <code>双门限状态机 + 自适应噪声底</code> 全部跑在浏览器里，
+    <b>音频不经过任何网络请求</b>（可在开发者工具 Network 面板当场核对）。
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <button id="btn-sample" class="primary" type="button">用内置样例验证（离线）</button>
+      <button id="btn-mic" type="button">开启麦克风实时检测</button>
+      <span class="state"><span class="dot" id="dot"></span><span id="state-text">待机</span></span>
+    </div>
+    <canvas id="wave" width="1760" height="300"></canvas>
+    <div class="stats">
+      <div class="stat"><b id="s-seg">—</b><span>检测到的语音段</span></div>
+      <div class="stat"><b id="s-dur">—</b><span>语音总时长</span></div>
+      <div class="stat"><b id="s-noise">—</b><span>噪声底（RMS）</span></div>
+      <div class="stat"><b id="s-thr">—</b><span>当前门限（RMS）</span></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>开始</th><th>结束</th><th>时长</th><th>峰值</th><th>判定</th></tr></thead>
+      <tbody id="segs"><tr><td colspan="6" class="hint">点上面的按钮，或开启麦克风说话。</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <div class="hint">
+      <b>算法</b>：30ms 窗 / 10ms 跳分帧 → 短时能量(RMS) + 零交叉率(ZCR) →
+      静音期指数滑动更新噪声底 → 连续 3 帧超 <code>噪声×3</code> 判开口 →
+      静音持续 300ms 判说完（迟滞防抖）→ 丢弃 &lt;300ms 或能量不足的片段。<br>
+      <b>为什么不用固定阈值</b>：空调、走廊人声、窗外的车，底噪一直在变。
+      固定阈值在安静房间误触发、在嘈杂走廊又听不见——所以门限必须跟着噪声底走。<br>
+      <b>下一步</b>：把每一段交给识别引擎（本机 sherpa-onnx 或端侧 WASM），
+      再喂给 <code>domain.js</code> 的 <code>parseUtterance</code> 变成六维记录。
+      这一段链路已在 <code>scripts/asr_probe.py</code> + <code>scripts/asr_to_record.mjs</code> 打通。
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { detectSpeech, waveformPeaks } from './vad.js';
+
+  const canvas = document.querySelector('#wave');
+  const ctx = canvas.getContext('2d');
+  const elSeg = document.querySelector('#s-seg');
+  const elDur = document.querySelector('#s-dur');
+  const elNoise = document.querySelector('#s-noise');
+  const elThr = document.querySelector('#s-thr');
+  const elSegs = document.querySelector('#segs');
+  const elDot = document.querySelector('#dot');
+  const elState = document.querySelector('#state-text');
+  const btnMic = document.querySelector('#btn-mic');
+
+  const state = { peaks: [], segments: [], noiseFloor: 0, threshold: 0, speaking: false };
+  let audioCtx = null;
+  let micStream = null;
+  let micBuffer = null;
+  let micRecorder = null;
+
+  function draw() {
+    const width = canvas.width;
+    const height = canvas.height;
+    ctx.clearRect(0, 0, width, height);
+
+    // 中线
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath();
+    ctx.moveTo(0, height - 6);
+    ctx.lineTo(width, height - 6);
+    ctx.stroke();
+
+    if (!state.peaks.length) return;
+    const peaks = state.peaks;
+    const totalSec = peaks.length * 0.01;
+    const barWidth = Math.max(1, width / peaks.length);
+
+    // 语音段背景
+    ctx.fillStyle = 'rgba(255,179,71,.16)';
+    for (const segment of state.segments) {
+      const x1 = (segment.startSec / totalSec) * width;
+      const x2 = (segment.endSec / totalSec) * width;
+      ctx.fillRect(x1, 0, Math.max(2, x2 - x1), height);
+    }
+
+    // 波形
+    ctx.fillStyle = '#34e0b0';
+    for (let i = 0; i < peaks.length; i++) {
+      const amp = Math.min(1, peaks[i] * 3.2);
+      const h = Math.max(1, amp * (height - 16));
+      ctx.fillRect(i * barWidth, height - 6 - h, Math.max(1, barWidth * 0.8), h);
+    }
+  }
+
+  function renderSegments() {
+    const segments = state.segments;
+    elSeg.textContent = segments.length;
+    const total = segments.reduce((sum, item) => sum + item.durationSec, 0);
+    elDur.textContent = total ? total.toFixed(2) + ' s' : '—';
+    elNoise.textContent = state.noiseFloor ? state.noiseFloor.toFixed(4) : '—';
+    elThr.textContent = state.threshold ? state.threshold.toFixed(4) : '—';
+    if (!segments.length) {
+      elSegs.innerHTML = '<tr><td colspan="6" class="hint">没有检测到有效语音段。</td></tr>';
+      return;
+    }
+    elSegs.innerHTML = segments.map((segment, index) =>
+      '<tr>' +
+        '<td class="num">' + (index + 1) + '</td>' +
+        '<td class="num">' + segment.startSec.toFixed(2) + 's</td>' +
+        '<td class="num">' + segment.endSec.toFixed(2) + 's</td>' +
+        '<td class="num">' + segment.durationSec.toFixed(2) + 's</td>' +
+        '<td class="num">' + segment.peakRms.toFixed(3) + '</td>' +
+        '<td>✅ 可送去识别</td>' +
+      '</tr>'
+    ).join('');
+  }
+
+  function analyse(samples, sampleRate) {
+    const result = detectSpeech(samples, sampleRate);
+    state.peaks = waveformPeaks(samples, sampleRate, 10);
+    state.segments = result.segments;
+    state.noiseFloor = result.noiseFloor;
+    state.threshold = Math.max(result.noiseFloor * 3, 0.006);
+    renderSegments();
+    draw();
+    return result;
+  }
+
+  async function loadSample() {
+    elState.textContent = '解码样例音频…';
+    elDot.className = 'dot';
+    audioCtx = audioCtx || new AudioContext();
+    const response = await fetch('./asr/samples/speech-5s.wav');
+    const buffer = await response.arrayBuffer();
+    const audio = await audioCtx.decodeAudioData(buffer);
+    const samples = audio.getChannelData(0);
+    const result = analyse(samples, audio.sampleRate);
+    elState.textContent = '离线样例分析完成（' + audio.duration.toFixed(1) + 's）';
+    elDot.className = 'dot live';
+    return result;
+  }
+
+  async function toggleMic() {
+    if (micStream) {
+      micStream.getTracks().forEach(track => track.stop());
+      micStream = null;
+      clearInterval(micRecorder);
+      btnMic.textContent = '开启麦克风实时检测';
+      btnMic.classList.remove('on');
+      elDot.className = 'dot';
+      elState.textContent = '已停止';
+      return;
+    }
+    try {
+      audioCtx = audioCtx || new AudioContext();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true } });
+    } catch (error) {
+      elState.textContent = '麦克风不可用：' + error.message;
+      return;
+    }
+    const source = audioCtx.createMediaStreamSource(micStream);
+    const processor = audioCtx.createScriptProcessor(2048, 1, 1);
+    micBuffer = [];
+    source.connect(processor);
+    processor.connect(audioCtx.destination);
+    processor.onaudioprocess = event => {
+      if (!micBuffer) return;
+      micBuffer.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+      if (micBuffer.length > 40) micBuffer.shift();
+    };
+    btnMic.textContent = '停止麦克风';
+    btnMic.classList.add('on');
+    elDot.className = 'dot live';
+    elState.textContent = '监听中（每 1.2s 重算一次）';
+    micRecorder = setInterval(() => {
+      if (!micBuffer || !micBuffer.length) return;
+      const total = micBuffer.reduce((sum, chunk) => sum + chunk.length, 0);
+      const merged = new Float32Array(total);
+      let offset = 0;
+      for (const chunk of micBuffer) { merged.set(chunk, offset); offset += chunk.length; }
+      const result = analyse(merged, audioCtx.sampleRate);
+      state.speaking = result.segments.length > 0;
+      elDot.className = 'dot ' + (state.speaking ? 'speech' : 'live');
+    }, 1200);
+  }
+
+  document.querySelector('#btn-sample').addEventListener('click', loadSample);
+  btnMic.addEventListener('click', toggleMic);
+
+  // 供无头验收使用：暴露最小测试接口
+  window.__vad = { loadSample, analyse, getState: () => state, detectSpeech };
+</script>
+</body>
+</html>
