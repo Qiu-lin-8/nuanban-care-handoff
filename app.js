@@ -32,7 +32,8 @@ const ICONS = {
   settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
   sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
   moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.2 7.3L21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5z"/></svg>',
+  spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+  mark: '<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" fill="currentColor"/></svg>',
   mic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>',
   micSm: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
   check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -78,6 +79,7 @@ let speech = null;
 let speechState = 'idle';
 let toastTimer;
 let slaTimer;
+let lastViewKey = '';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -114,24 +116,82 @@ function roundPlanCard() {
     plan = planRound(state);
   } catch { return ''; }
   if (!plan.count) return '';
-  const chips = plan.order.map(stop =>
-    '<span class="tag ' + (stop.urgent ? 'danger' : '') + '" title="' + e(stop.status + ' · 距上一站 ' + stop.legMeters + ' 米') + '">' +
-      e(stop.code) + ' 床 · ' + stop.legMeters + ' m' + (stop.urgent ? ' · 逾期' : '') +
-    '</span>'
-  ).join('');
   const verdict = plan.savedMeters > 0
-    ? '比按护理等级顺序逐个走省 <b>' + plan.savedMeters + ' 米</b>'
-    : '本层 ' + plan.count + ' 床已是理论最短（无绕路空间）';
-  return '<section class="notice notice-row" aria-label="下一轮巡视建议路线">' +
-    '<div style="flex:1;min-width:0">' +
-      '<b>下一轮巡视建议 · ' + plan.count + ' 站</b>' +
-      '<p style="font-size:.8rem;margin:.2rem 0 0">' +
-        '逾期优先 + 最近邻 2-opt：全程 <b>' + plan.totalMeters + ' 米</b>（约 ' + plan.walkMinutes + ' 分钟步行），' + (plan.urgentCount ? '<b>' + plan.urgentCount + ' 张逾期已置顶</b>，' : '') + verdict +
-      '</p>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem">' + chips + '</div>' +
+    ? '比按护理等级顺序逐个走省 <b>' + plan.savedMeters + ' 米</b>。'
+    : '本层 ' + plan.count + ' 床已是理论最短，无绕路空间。';
+  return '<section class="route-card" aria-label="下一轮巡视建议路线">' +
+    '<div class="route-head">' +
+      '<div>' +
+        '<b>下一轮巡视建议 · ' + plan.count + ' 站</b>' +
+        '<p>逾期床作为硬约束置顶，其余按最近邻初始化后做 2-opt 消除交叉。' + verdict + '</p>' +
+      '</div>' +
+      button('open-route', '为什么这样走', '', 'sm secondary') +
     '</div>' +
-    button('open-route', '为什么这样走', '', 'sm secondary') +
+    wardMap(plan) +
+    '<div class="route-foot">' +
+      '<div class="route-metric">' +
+        '<div><span>全程</span><b>' + plan.totalMeters + '<small>m</small></b></div>' +
+        '<div><span>步行</span><b>' + plan.walkMinutes + '<small>min</small></b></div>' +
+        '<div><span>逾期置顶</span><b' + (plan.urgentCount ? ' class="inline-danger"' : '') + '>' + plan.urgentCount + '<small>床</small></b></div>' +
+      '</div>' +
+    '</div>' +
   '</section>';
+}
+
+/**
+ * 楼层走廊示意图：房间按房号沿走廊排布（奇数在上、偶数在下），
+ * 把 planRound 的实际站序画成一条折线。只用已知房号，不虚构平面图。
+ */
+function wardMap(plan) {
+  const rooms = [...new Set(sortedBeds(state).map(bed => Number(bed.room)).filter(Number.isFinite))].sort((a, b) => a - b);
+  if (!rooms.length) return '';
+  const maxRoom = Math.max(...rooms, 101);
+  const W = 600, H = 140, padL = 64, corridorY = 70, roomH = 40, gap = 12, boxW = 78, padR = boxW / 2 + 10;
+  const unit = (W - padL - padR) / Math.max(1, maxRoom - 100);
+  const rx = room => padL + (room - 100) * unit;
+  const alerts = activeAlerts(state);
+  const bedsIn = room => sortedBeds(state).filter(bed => Number(bed.room) === room);
+  const order = plan.order.map(stop => Number(stop.room));
+  const urgentRooms = new Set(plan.order.filter(stop => stop.urgent).map(stop => Number(stop.room)));
+
+  const roomsSvg = rooms.map(room => {
+    const top = room % 2 === 1;
+    const x = rx(room) - boxW / 2;
+    const y = top ? corridorY - gap - roomH : corridorY + gap;
+    const beds = bedsIn(room);
+    const alarm = beds.some(bed => alerts.some(a => a.bed === bed.id));
+    const tone = alarm ? 'is-alarm' : urgentRooms.has(room) ? 'is-due' : '';
+    const label = beds.map(bed => bed.code + '床').join(' ');
+    return '<g class="wm-room ' + tone + '">' +
+      '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + boxW.toFixed(1) + '" height="' + roomH + '" rx="3"/>' +
+      '<text class="wm-no" x="' + (x + 8).toFixed(1) + '" y="' + (y + 16) + '">' + room + '</text>' +
+      '<text class="wm-bed" x="' + (x + 8).toFixed(1) + '" y="' + (y + 32) + '">' + e(label) + '</text>' +
+      (alarm ? '<circle class="wm-ping" cx="' + (x + boxW - 9).toFixed(1) + '" cy="' + (y + 10) + '" r="3.2"/>' : '') +
+      '<line class="wm-door" x1="' + rx(room).toFixed(1) + '" y1="' + (top ? y + roomH : y) + '" x2="' + rx(room).toFixed(1) + '" y2="' + corridorY + '"/>' +
+    '</g>';
+  }).join('');
+
+  // 走廊上的实际路径：护士站 → 各站门口，上下错开一点避免折返重叠
+  const pts = [[padL - 34, corridorY]];
+  order.forEach((room, i) => pts.push([rx(room), corridorY + (i % 2 ? 3 : -3)]));
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const marks = order.map((room, i) =>
+    '<g class="wm-stop' + (plan.order[i].urgent ? ' is-urgent' : '') + '">' +
+      '<circle cx="' + rx(room).toFixed(1) + '" cy="' + pts[i + 1][1].toFixed(1) + '" r="7.5"/>' +
+      '<text x="' + rx(room).toFixed(1) + '" y="' + (pts[i + 1][1] + 3.2).toFixed(1) + '">' + (i + 1) + '</text>' +
+    '</g>'
+  ).join('');
+
+  return '<figure class="ward-map" aria-label="本层走廊与巡视路径示意">' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img">' +
+      '<line class="wm-corridor" x1="' + (padL - 44) + '" y1="' + corridorY + '" x2="' + (W - 8) + '" y2="' + corridorY + '"/>' +
+      '<g class="wm-station"><rect x="6" y="' + (corridorY - 15) + '" width="30" height="30" rx="3"/><text x="21" y="' + (corridorY + 4) + '">站</text></g>' +
+      roomsSvg +
+      '<path class="wm-path" d="' + path + '"/>' +
+      marks +
+    '</svg>' +
+    '<figcaption><span>1F 走廊示意 · 按房号等距</span><span>单间中心距 4 m</span></figcaption>' +
+  '</figure>';
 }
 
 /** 预警在台账里的"结果"文案：必须与真实 status 对齐，不能一律叫"处置中"。 */
@@ -242,7 +302,7 @@ function render() {
   const isNight = state.shift === '晚班';
   document.documentElement.dataset.font = state.font;
   document.documentElement.dataset.shift = isNight ? 'night' : 'day';
-  if (themeMeta) themeMeta.setAttribute('content', isNight ? '#091420' : '#eaf7f3');
+  if (themeMeta) themeMeta.setAttribute('content', isNight ? '#0e1012' : '#f2f0ea');
   if (brandSub) brandSub.textContent = state.floor + ' ' + (FLOOR_NAMES[state.floor] || '') + ' · 无摄像头非视觉';
 
   shiftButton.innerHTML = (isNight ? ICONS.moon : ICONS.sun) +
@@ -267,6 +327,15 @@ function render() {
   else if (route.tab === 'history') main.innerHTML = history();
   else main.innerHTML = settings();
 
+  // 只在切换页面时播放入场动画；同页内的状态刷新保持静止，避免每次点击都"闪"一下
+  const viewKey = route.tab + '/' + (route.bed || '');
+  if (viewKey !== lastViewKey) {
+    lastViewKey = viewKey;
+    main.classList.remove('is-entering');
+    void main.offsetWidth;
+    main.classList.add('is-entering');
+  }
+
   updateLiveTimers();
   syncTimerLoop();
 }
@@ -276,15 +345,19 @@ function ringSvg(done, total) {
   const radius = 35;
   const circ = 2 * Math.PI * radius;
   const offset = circ * (1 - pct / 100);
+  // 外圈 24 道刻度，对应一个班次 24 项必填记录的量级，读起来像表盘而不是进度动画
+  const ticks = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const r1 = 40, r2 = i % 6 === 0 ? 37 : 38.5;
+    return '<line class="hero-ring-ticks" x1="' + (41 + r1 * Math.cos(a)).toFixed(2) + '" y1="' + (41 + r1 * Math.sin(a)).toFixed(2) +
+      '" x2="' + (41 + r2 * Math.cos(a)).toFixed(2) + '" y2="' + (41 + r2 * Math.sin(a)).toFixed(2) + '"/>';
+  }).join('');
   return '<div class="hero-ring" aria-label="完成率 ' + pct + '%">' +
-    '<svg viewBox="0 0 82 82" aria-hidden="true">' +
-    '<defs><linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">' +
-    '<stop offset="0%" stop-color="#10b981"/><stop offset="55%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#38bdf8"/>' +
-    '</linearGradient></defs>' +
+    '<svg viewBox="0 0 82 82" aria-hidden="true">' + ticks +
     '<circle class="hero-ring-track" cx="41" cy="41" r="' + radius + '"/>' +
     '<circle class="hero-ring-fill" cx="41" cy="41" r="' + radius + '" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '"/>' +
     '</svg>' +
-    '<div class="hero-ring-orb ai-orb"><b>' + pct + '%</b><span>已完成</span></div></div>';
+    '<div class="hero-ring-orb"><b>' + pct + '<small>%</small></b><span>完成率</span></div></div>';
 }
 
 function guardStrip() {
@@ -324,6 +397,15 @@ function guardStrip() {
             : button('reset-zone', '复原久坐', hall.id, 'sm ghost')) +
         '</div>'
       : '') +
+    '<div class="guard-devices" aria-label="设备在线状态">' +
+      state.devices.map(dev => {
+        const kind = /网关/.test(dev.name) ? '网关' : /睡眠/.test(dev.name) ? (/门磁/.test(dev.name) ? '垫+门磁' : '睡眠垫') : /雷达/.test(dev.name) ? '雷达' : '传感';
+        return '<span class="gd' + (dev.online ? '' : ' is-off') + '" title="' + e(dev.name) + '">' +
+          '<i class="status-dot is-' + (dev.online ? 'ok' : 'danger') + '"></i>' +
+          '<b>' + e(String(dev.room).replace(/^1F\s*/, '')) + '</b><small>' + kind + '</small>' +
+        '</span>';
+      }).join('') +
+    '</div>' +
     '<div class="demo-bar">' +
       '<span class="demo-label">场景模拟</span>' +
       '<button type="button" class="demo-pill is-danger" data-action="sim-alert" data-value="bathroom"><span class="sample-dot danger"></span>滞留预警</button>' +
@@ -415,7 +497,7 @@ function board() {
       '<div>' +
         '<div class="hero-meta"><span class="hero-eyebrow">' + today + ' · ' + shiftWindow + '</span>' + tag('模拟数据', 'subtle') + '</div>' +
         '<h1>今日护理看板</h1>' +
-        '<p class="hero-hint">' + ICONS.spark + '<span>' + e(hintText) + '</span></p>' +
+        '<p class="hero-hint">' + ICONS.mark + '<span>' + e(hintText) + '</span></p>' +
       '</div>' +
       ringSvg(count.done, count.total) +
     '</div>' +
@@ -438,8 +520,7 @@ function board() {
           '</div>'
         : '') +
     '</div>' +
-    guardStrip() +
-    roundPlanCard() +
+    '<div class="board-duo">' + guardStrip() + roundPlanCard() + '</div>' +
     '<div class="section-title">' +
       '<h2>床位记录</h2>' +
       '<span class="saved-pill">' + ICONS.nfc + ' 照护即打卡 · 已省 <b class="num">' + count.savedTrips + '</b> 次折返</span>' +
@@ -574,7 +655,7 @@ function bedDetail(id) {
   const pct = Math.round((stats.done / REQUIRED.length) * 100);
 
   return '<div class="back-bar">' + button('nav', ICONS.back + '返回看板', 'board', 'sm') + '</div>' +
-    '<div class="stack">' +
+    '<div class="stack detail-grid">' +
       '<section class="glass detail-hero">' +
         '<div class="line">' +
           '<div class="bed-ident">' +
@@ -629,7 +710,7 @@ function bedDetail(id) {
 
       (trends.length || trendSvg(series)
         ? '<section class="surface stack" style="gap:.65rem">' +
-            '<div class="line"><h2>AI 健康趋势与提醒</h2>' + tag('仅作辅助参考', 'subtle') + '</div>' +
+            '<div class="line"><h2>健康趋势与提醒</h2>' + tag('规则 + CUSUM · 仅作辅助参考', 'subtle') + '</div>' +
             trendSvg(series) +
             trends.map(h =>
               '<div class="trend-line is-' + h.tone + '">' + ICONS.spark + '<span>' + e(h.text) + '</span></div>'
@@ -690,7 +771,7 @@ function history() {
   if (historyMode === 'rounds') {
     const list = state.roundLogs.filter(l => !historyBed || l.bed === historyBed);
     bodyHtml = list.length
-      ? '<section class="surface">' + list.map(l =>
+      ? '<section class="surface history-list">' + list.map(l =>
           '<div class="history-row line">' +
             '<div class="row-lead">' +
               '<span class="kind-pill-icon is-rounds">' + ICONS.nfc + '</span>' +
@@ -707,7 +788,7 @@ function history() {
   } else if (historyMode === 'alerts') {
     const list = state.alerts.filter(a => !historyBed || a.bed === historyBed);
     bodyHtml = list.length
-      ? '<section class="surface">' + list.map(a =>
+      ? '<section class="surface history-list">' + list.map(a =>
           '<div class="history-row line">' +
             '<div class="row-lead">' +
               '<span class="kind-pill-icon is-event">' + ICONS.radar + '</span>' +
@@ -737,7 +818,7 @@ function history() {
     bodyHtml = Array.from(byDate.entries()).map(([date, list]) =>
       '<div class="stack" style="gap:.45rem">' +
         '<div class="date-divider"><span>' + e(dateHeading(date)) + '</span><span class="tag subtle">' + list.length + ' 条</span></div>' +
-        '<section class="surface">' +
+        '<section class="surface history-list">' +
           list.map(record => {
             const isEvent = record.kind === 'event';
             const anomaly = !isEvent ? vitalAnomaly(record.kind, record.value, bedById(state, record.bed)) : null;
@@ -790,7 +871,7 @@ function settings() {
   const evacList = sortedBeds(state);
 
   return pageHead('设置与运维', '适老化字号、防串层网关、非视觉设备与合规留痕') +
-    '<div class="stack">' +
+    '<div class="stack settings-grid">' +
       '<section class="surface stack">' +
         '<div><h2>适老化字号调节</h2><p class="muted" style="margin-top:.15rem">支持一线护理员按阅读习惯即时放大</p></div>' +
         '<div class="segmented" role="group" aria-label="字号大小">' +
@@ -952,7 +1033,7 @@ function renderHandoff() {
   main.innerHTML =
     pageHead('双向交接班', dirLabel + ' · ' + (FLOOR_NAMES[current.floor || state.floor] || '一楼护理区'),
       tag('第 ' + current.version + ' 版 · ' + statusLabel, statusTone)) +
-    '<div class="stack">' +
+    '<div class="stack handoff-grid">' +
       (!preview
         ? '<div class="button-row" style="display:grid;grid-template-columns:1.5fr 1fr">' +
             button('generate', ICONS.spark + '生成新版（' + state.shift + '→' + nextShift + '）', '', 'primary') +
@@ -964,7 +1045,7 @@ function renderHandoff() {
       '<section class="surface stack">' +
         '<div class="ai-brief">' +
           '<span class="ai-brief-orb ai-orb">' + ICONS.spark + '</span>' +
-          '<div><b>AI 已自动归类本班重点</b><p class="muted" style="margin-top:.12rem">' +
+          '<div><b>本班重点已自动归类</b><p class="muted" style="margin-top:.12rem">' +
             followCount + ' 项不适待跟进，' + abCount + ' 项体征预警，' + missingCount + ' 项待补录，' + keyCount + ' 项新增/更正。</p></div>' +
         '</div>' +
         '<div class="handoff-kpis">' +
@@ -1010,7 +1091,7 @@ function renderHandoff() {
           '</section>'
         : '') +
 
-      '<section class="glass group-card' + (missingCount ? ' is-warn' : '') + '">' +
+      '<section class="glass group-card' + (missingCount ? ' is-warn' : '') + (abCount ? ' span-full' : '') + '">' +
         '<div class="group-title"><span>待补录（' + missingCount + '）</span>' +
           (missingCount ? '<span class="muted">涉及 ' + missingByBed.size + ' 张床</span>' : tag('全部齐全', 'ok')) + '</div>' +
         (missingCount
@@ -1176,7 +1257,7 @@ function drawEntry() {
     : ICONS.mic;
   const bubbleText = listening
     ? (entry.speechStatus || '我在听，请说出床位和护理情况…')
-    : (entry.speechStatus || '点击光球开始说话，或一键载入示例 / 蓝牙读数');
+    : (entry.speechStatus || '点击麦克风开始说话，或载入示例 / 蓝牙读数');
 
   const voiceStage =
     '<div class="voice-stage' + (listening ? ' is-listening' : '') + '">' +
@@ -1188,7 +1269,7 @@ function drawEntry() {
         '</button>' +
       '</div>' +
       '<p class="ai-bubble" id="entry-status" role="status">' + e(bubbleText) + '</p>' +
-      '<span class="muted" style="font-size:.76rem">' + (listening ? '点击光球停止录音并自动解析' : '转写确认后原音频自动销毁 · 仅留脱敏记录') + '</span>' +
+      '<span class="muted" style="font-size:.76rem">' + (listening ? '再点一次停止录音并自动解析' : '转写确认后原音频自动销毁 · 仅留脱敏记录') + '</span>' +
       '<div class="sample-strip">' +
         '<button type="button" class="sample-chip" data-action="sample" data-value="' + sample + '"><span class="sample-dot ok"></span>' + (entry.correction ? '示例：更正床位' : '示例：六项全录') + '</button>' +
         (!entry.correction && !entry.baseKind
@@ -1246,7 +1327,7 @@ function drawEntry() {
     known.some(record => entry.entries.some(field => field.kind === record.kind && field.kind !== 'event'));
 
   const title = entry.correction ? '更正已保存记录' : compact ? '已提取 ' + entry.entries.length + ' 项记录' : '语音 / 蓝牙护理记录';
-  const titleBadge = listening ? tag('实时听写中', 'ok') : compact ? tag('AI 已解析', '') : entry.correction ? tag('更正模式', 'warning') : '';
+  const titleBadge = listening ? tag('实时听写中', 'ok') : compact ? tag('已解析', '') : entry.correction ? tag('更正模式', 'warning') : '';
 
   const before = entry.correction ? '<div class="notice"><b>原记录 · ' + e(labelBed(entry.original[0].bed)) +
     '</b><p>' + e(entry.original.map(record => FIELDS[record.kind] + ' ' + valueText(record.kind, record.value)).join('，')) + '</p></div>' : '';
@@ -1764,7 +1845,7 @@ const speechErrors = {
   'not-allowed': '麦克风权限未开启，可输入文字或点示例。',
   'service-not-allowed': '设备语音服务不可用，可输入文字或点示例。',
   'audio-capture': '没有可用的麦克风，可输入文字或点示例。',
-  'no-speech': '没听清内容，请点光球重录或输入文字。',
+  'no-speech': '没听清内容，请点麦克风重录或输入文字。',
   network: '语音服务网络异常，可重录或点示例。'
 };
 
@@ -1787,7 +1868,7 @@ function startRecognition() {
   let error = '';
   recognizer = session;
   listening = true;
-  selected.speechStatus = '正在请求麦克风，可点光球停止…';
+  selected.speechStatus = '正在请求麦克风，再点一次可停止…';
   drawEntry();
   session.onstart = () => {
     const status = sheet.querySelector('#entry-status');
@@ -1811,7 +1892,7 @@ function startRecognition() {
     if (recognizer !== session || entry !== selected) return;
     listening = false;
     recognizer = null;
-    entry.speechStatus = error || (finalText ? '转写完成，请核对下方字段。' : '本次没有最终转写，可点光球重录或点示例。');
+    entry.speechStatus = error || (finalText ? '转写完成，请核对下方字段。' : '本次没有最终转写，可点麦克风重录或点示例。');
     if (finalText.trim()) {
       entry.quote = finalText.trim();
       applyTranscript('麦克风转写');
@@ -2504,6 +2585,27 @@ sheet.addEventListener('close', () => {
 });
 
 document.querySelector('#start-entry').addEventListener('click', () => openEntry(route.bed, '', '', false));
+
+// 键盘快捷键（桌面端）：R 说一条记录，1–4 切换主导航。输入框内或弹层打开时不响应。
+document.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || sheet.open) return;
+  if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const key = event.key.toLowerCase();
+  if (key === 'r') { event.preventDefault(); openEntry(route.bed, '', '', false); return; }
+  const tab = ['board', 'handoff', 'history', 'settings'][Number(key) - 1];
+  if (tab) { event.preventDefault(); actions.nav(tab); }
+});
+
+// 顶栏时钟：护理站的第一信息永远是"现在几点"
+const clockEl = document.querySelector('#clock');
+const tickClock = () => {
+  if (!clockEl) return;
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  clockEl.textContent = (now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+};
+tickClock();
+setInterval(tickClock, 15000);
 shiftButton.addEventListener('click', async () => {
   try {
     await change(fresh => { fresh.shift = oppositeShift(fresh.shift); });
@@ -2513,7 +2615,7 @@ shiftButton.addEventListener('click', async () => {
     route = { tab: route.tab, filter: 'all', bed: '' };
     render();
     window.scrollTo(0, 0);
-    announce('已切换至模拟' + state.shift + '（' + (state.shift === '晚班' ? '夜间深海护眼模式' : '日间薄荷清透模式') + '）');
+    announce('已切换至模拟' + state.shift + '（' + (state.shift === '晚班' ? '夜间低亮度模式' : '日间纸面模式') + '）');
   } catch (error) {
     announce(error.message);
   }

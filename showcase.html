@@ -4,87 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>暖伴 · 16:9 录屏演示舞台（JS2026-0084）</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23091420'/%3E%3Cpath d='M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z' fill='%2334e0b0'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b8321f'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23fff' stroke-opacity='.6'/%3E%3Cpath d='M10 10h12M16 10v12M10 16h12M11 22h10' stroke='%23fff' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E">
   <style>
+    /* =====================================================================
+       暖伴 · Ward Ledger — 16:9 录屏演示舞台
+       与主应用 style.css 同一套语言：纸面、墨色、细线、朱砂印。
+       无渐变、无毛玻璃、无光斑、无漂浮动画；颜色只表达状态。
+       ===================================================================== */
     *, *::before, *::after { box-sizing: border-box; }
 
     :root {
-      font-family: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
-      --font-num: "DIN Alternate", "SF Pro Rounded", "Avenir Next", "PingFang SC", system-ui, sans-serif;
-      --canvas: #e9f6f4;
-      --stage-grad: radial-gradient(circle at 14% 18%, rgba(110, 231, 183, 0.44), transparent 44%),
-                    radial-gradient(circle at 86% 16%, rgba(125, 211, 252, 0.42), transparent 46%),
-                    radial-gradient(circle at 52% 94%, rgba(153, 246, 228, 0.40), transparent 48%);
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.90);
-      --glass-soft: rgba(255, 255, 255, 0.56);
-      --glass-border: rgba(255, 255, 255, 0.95);
-      --line: rgba(15, 118, 110, 0.13);
-      --line-strong: rgba(15, 118, 110, 0.26);
-      --text: #0b2427;
-      --muted: #395c62;
-      --muted-soft: #56777d;
-      --accent: #076e60;
-      --accent-bright: #10b981;
-      --accent-grad: linear-gradient(135deg, #10b981 0%, #0d9488 55%, #0284c7 100%);
-      --accent-bg: rgba(16, 185, 129, 0.13);
-      --accent-border: rgba(13, 148, 136, 0.28);
-      --ok-bg: #d7f7ea;
-      --ok-fg: #065f46;
-      --ok-bd: rgba(5, 150, 105, 0.28);
-      --warn-bg: #fef3cd;
-      --warn-fg: #854d0e;
-      --warn-bd: rgba(217, 119, 6, 0.34);
-      --danger-bg: #ffe4e8;
-      --danger-fg: #9f1239;
-      --danger-bd: rgba(225, 29, 72, 0.30);
-      --shadow-card: 0 18px 44px rgba(10, 92, 86, 0.09), 0 2px 10px rgba(10, 92, 86, 0.04);
-      --shadow-phone: 0 36px 80px rgba(7, 52, 54, 0.24), 0 10px 26px rgba(7, 52, 54, 0.12), inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
-      --bezel: #0f1b24;
-      --bezel-edge: linear-gradient(145deg, #334a58 0%, #162530 48%, #273c49 100%);
-      --grid-dot: rgba(13, 148, 136, 0.10);
-      --bar-bg: rgba(255, 255, 255, 0.86);
-      --bar-fg: #0c2528;
-      --prompt-bg: rgba(11, 31, 38, 0.90);
-      --prompt-fg: #ecfef9;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --font-num: "SF Pro Display", "Bahnschrift", "DIN Alternate", "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", "Consolas", "Menlo", monospace;
+      --font-seal: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+      font-family: var(--font-sans);
+
+      /* Paper */
+      --canvas: #f2f0ea;
+      --surface: #fdfcf9;
+      --surface-2: #f7f5f0;
+      --surface-3: #ece9e1;
+      --line: #e3dfd5;
+      --line-strong: #cdc8bb;
+      --rule: #1a1c1e;
+
+      /* Ink */
+      --text: #17191b;
+      --muted: #5b6066;
+      --muted-soft: #8b9096;
+      --inverse: #fdfcf9;
+
+      /* Signal */
+      --seal: #b8321f;
+      --ok: #1f5a47;
+      --ok-dot: #2f8a68;
+      --ok-bg: rgba(31, 90, 71, 0.07);
+      --ok-bd: rgba(31, 90, 71, 0.26);
+      --warn: #8a5a0c;
+      --warn-dot: #c58a1e;
+      --warn-bg: rgba(176, 116, 22, 0.09);
+      --warn-bd: rgba(176, 116, 22, 0.38);
+      --danger: #a52a17;
+      --danger-dot: #c8361f;
+      --danger-bg: rgba(184, 50, 31, 0.08);
+      --danger-bd: rgba(184, 50, 31, 0.36);
+
+      --shadow-sm: 0 1px 0 rgba(23, 25, 27, 0.04);
+      --shadow-md: 0 1px 2px rgba(23, 25, 27, 0.05), 0 6px 18px -10px rgba(23, 25, 27, 0.18);
+      --shadow-phone: 0 1px 2px rgba(23, 25, 27, 0.10), 0 34px 60px -34px rgba(23, 25, 27, 0.55);
+      --bezel: #1c1e21;
+      --bezel-line: #34373b;
+
+      --prompt-bg: #17191b;
+      --prompt-fg: #ebe8e1;
+      --prompt-muted: #a1a5aa;
+      --prompt-line: #2c3035;
+      --prompt-cue: #e5b451;
     }
 
     :root[data-stage="night"] {
-      --canvas: #07111c;
-      --stage-grad: radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.22), transparent 46%),
-                    radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.22), transparent 48%),
-                    radial-gradient(circle at 52% 94%, rgba(20, 184, 166, 0.18), transparent 50%);
-      --glass: rgba(16, 33, 49, 0.78);
-      --glass-strong: rgba(20, 41, 60, 0.92);
-      --glass-soft: rgba(14, 29, 44, 0.62);
-      --glass-border: rgba(153, 246, 228, 0.15);
-      --line: rgba(148, 226, 213, 0.12);
-      --line-strong: rgba(148, 226, 213, 0.26);
-      --text: #ecfef9;
-      --muted: #9dc2c9;
-      --muted-soft: #7ba1ab;
-      --accent: #5eead4;
-      --accent-bright: #34d399;
-      --accent-bg: rgba(16, 185, 129, 0.18);
-      --accent-border: rgba(52, 211, 153, 0.36);
-      --ok-bg: rgba(16, 185, 129, 0.20);
-      --ok-fg: #6ee7b7;
-      --ok-bd: rgba(52, 211, 153, 0.34);
-      --warn-bg: rgba(245, 158, 11, 0.20);
-      --warn-fg: #fcd34d;
-      --warn-bd: rgba(251, 191, 36, 0.36);
-      --danger-bg: rgba(244, 63, 94, 0.22);
-      --danger-fg: #fda4af;
-      --danger-bd: rgba(251, 113, 133, 0.38);
-      --shadow-card: 0 22px 52px rgba(0, 0, 0, 0.44);
-      --shadow-phone: 0 38px 90px rgba(0, 0, 0, 0.68), 0 0 60px rgba(20, 184, 166, 0.16), inset 0 0 0 1.5px rgba(148, 226, 213, 0.22);
-      --bezel: #060c13;
-      --bezel-edge: linear-gradient(145deg, #2d5563 0%, #0f1e29 50%, #1d3c47 100%);
-      --grid-dot: rgba(94, 234, 212, 0.08);
-      --bar-bg: rgba(14, 30, 44, 0.88);
-      --bar-fg: #ecfef9;
-      --prompt-bg: rgba(6, 15, 24, 0.94);
-      --prompt-fg: #ecfef9;
+      --canvas: #0e1012;
+      --surface: #15181b;
+      --surface-2: #1a1d21;
+      --surface-3: #22262a;
+      --line: #262a2f;
+      --line-strong: #363b41;
+      --rule: #e9e6df;
+
+      --text: #ebe8e1;
+      --muted: #a1a5aa;
+      --muted-soft: #72777d;
+      --inverse: #0e1012;
+
+      --seal: #e2604a;
+      --ok: #86d2b0;
+      --ok-dot: #5fbf96;
+      --ok-bg: rgba(116, 199, 163, 0.08);
+      --ok-bd: rgba(116, 199, 163, 0.30);
+      --warn: #e9be66;
+      --warn-dot: #e5b451;
+      --warn-bg: rgba(229, 180, 81, 0.10);
+      --warn-bd: rgba(229, 180, 81, 0.36);
+      --danger: #ff8a76;
+      --danger-dot: #ff6b57;
+      --danger-bg: rgba(255, 107, 87, 0.10);
+      --danger-bd: rgba(255, 107, 87, 0.38);
+
+      --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+      --shadow-phone: 0 0 0 1px #2a2e33, 0 34px 70px -30px rgba(0, 0, 0, 0.9);
+      --bezel: #060708;
+      --bezel-line: #2a2e33;
+
+      --prompt-bg: #ebe8e1;
+      --prompt-fg: #17191b;
+      --prompt-muted: #5b6066;
+      --prompt-line: #cdc8bb;
+      --prompt-cue: #8a5a0c;
     }
 
     html, body {
@@ -92,18 +109,19 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #050b11;
+      background: #0b0c0d;
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+      font-feature-settings: "tnum" 1;
     }
 
-    /* Center 16:9 Cinema Letterbox */
+    /* Center 16:9 letterbox */
     .viewport {
       width: 100vw;
       height: 100vh;
       display: grid;
       place-items: center;
-      background: #060d14;
+      background: #0b0c0d;
       position: relative;
     }
 
@@ -113,52 +131,19 @@
       aspect-ratio: 16 / 9;
       position: relative;
       overflow: hidden;
-      background-color: var(--canvas);
-      background-image:
-        var(--stage-grad),
-        radial-gradient(var(--grid-dot) 1px, transparent 1px);
-      background-size: 100% 100%, 26px 26px;
-      transition: background-color 0.55s ease, color 0.35s ease;
+      background: var(--canvas);
+      color: var(--text);
+      transition: background-color 0.4s ease, color 0.3s ease;
       display: flex;
       flex-direction: column;
-      padding: 2.8% 4% 2.6%;
+      padding: 2.6% 4% 2.4%;
       container-type: inline-size;
     }
 
-    /* Soft ambient animated glows */
-    .glow {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(70px);
-      pointer-events: none;
-      opacity: 0.55;
-      transition: background 0.6s ease;
-      animation: drift 14s ease-in-out infinite alternate;
-    }
-    .glow-a {
-      width: 36cqi;
-      height: 36cqi;
-      left: -8cqi;
-      top: -10cqi;
-      background: rgba(16, 185, 129, 0.30);
-    }
-    .glow-b {
-      width: 34cqi;
-      height: 34cqi;
-      right: -6cqi;
-      bottom: -10cqi;
-      background: rgba(56, 189, 248, 0.28);
-      animation-delay: -6s;
-    }
-    :root[data-stage="night"] .glow-a { background: rgba(16, 185, 129, 0.18); }
-    :root[data-stage="night"] .glow-b { background: rgba(56, 189, 248, 0.16); }
+    /* 旧版氛围光斑：彻底移除 */
+    .glow { display: none !important; }
 
-    @keyframes drift {
-      from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(2.5cqi, 1.8cqi) scale(1.06); }
-    }
-
-    /* Top Stage Header Bar */
+    /* ---------- Masthead ---------- */
     .stage-top {
       position: relative;
       z-index: 3;
@@ -166,7 +151,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 1.5cqi;
-      margin-bottom: 1.8cqi;
+      padding-bottom: 1.05cqi;
+      margin-bottom: 1.6cqi;
+      border-bottom: 1px solid var(--rule);
       flex: none;
     }
     .brand {
@@ -175,83 +162,95 @@
       gap: 0.85cqi;
     }
     .orb {
-      width: 2.55cqi;
-      height: 2.55cqi;
-      border-radius: 50%;
+      width: 2.3cqi;
+      height: 2.3cqi;
+      border-radius: 4px;
       display: grid;
       place-items: center;
-      color: #ffffff;
-      background:
-        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.94) 0%, rgba(167, 243, 208, 0.68) 24%, transparent 50%),
-        radial-gradient(circle at 74% 78%, #047857 0%, #0d9488 46%, #34d399 100%);
-      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.38), inset 0 -3px 8px rgba(6, 78, 59, 0.36);
       flex: none;
+      background: var(--seal);
+      color: #ffffff;
+      font-family: var(--font-seal);
+      font-weight: 700;
+      font-size: 1.22cqi;
+      line-height: 1;
+      box-shadow: inset 0 0 0 0.16cqi var(--seal), inset 0 0 0 0.24cqi rgba(255, 255, 255, 0.55);
     }
-    .orb svg { width: 1.1cqi; height: 1.1cqi; }
+    .orb svg { display: none; }
     .brand-title {
-      font-size: 1.18cqi;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      font-size: 1.14cqi;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
     }
     .brand-meta {
-      font-size: 0.78cqi;
+      margin-top: 0.12cqi;
+      font-size: 0.74cqi;
       color: var(--muted);
-      font-weight: 650;
+      font-weight: 500;
+      letter-spacing: 0.02em;
     }
 
     .top-right {
       display: flex;
       align-items: center;
-      gap: 0.65cqi;
+      gap: 0.6cqi;
     }
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.35cqi;
-      padding: 0.34cqi 0.82cqi;
-      border-radius: 999px;
-      font-size: 0.78cqi;
-      font-weight: 750;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
+      gap: 0.38cqi;
+      padding: 0.26cqi 0.62cqi;
+      border-radius: 4px;
+      font-size: 0.74cqi;
+      font-weight: 600;
+      line-height: 1.35;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
       color: var(--muted);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       white-space: nowrap;
     }
-    .pill.is-accent { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
-    .pill.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
-    .pill.is-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
-    .pill.is-danger { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--danger-fg); }
-    .pill svg { width: 0.9cqi; height: 0.9cqi; flex: none; }
+    .pill.is-accent { color: var(--text); border-color: var(--text); background: transparent; }
+    .pill.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+    .pill.is-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
+    .pill.is-danger { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--danger); }
+    .pill svg { width: 0.86cqi; height: 0.86cqi; flex: none; }
 
+    /* 章节进度：细线分段，而不是彩色圆点 */
     .step-dots {
       display: inline-flex;
       align-items: center;
-      gap: 0.34cqi;
-      padding: 0.36cqi 0.7cqi;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(14px);
+      gap: 0.3cqi;
+      padding-left: 0.6cqi;
+      margin-left: 0.2cqi;
+      border-left: 1px solid var(--line-strong);
     }
     .step-dot {
-      width: 0.52cqi;
-      height: 0.52cqi;
-      border-radius: 999px;
-      background: var(--line-strong);
+      position: relative;
+      width: 1.25cqi;
+      height: 1.3cqi;
       border: 0;
       padding: 0;
+      background: transparent;
       cursor: pointer;
-      transition: width 0.25s ease, background 0.25s ease;
+      transition: width 0.25s ease;
     }
-    .step-dot[aria-current="step"] {
-      width: 1.6cqi;
-      background: var(--accent-bright);
+    .step-dot::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      margin-top: -1px;
+      background: var(--line-strong);
+      transition: background 0.2s ease;
     }
+    .step-dot:hover::before { background: var(--muted-soft); }
+    .step-dot[aria-current="step"] { width: 2.5cqi; }
+    .step-dot[aria-current="step"]::before { background: var(--seal); }
 
-    /* Main Stage Grid: Left Editorial + Right Live Phone (kept mounted!) */
+    /* ---------- Main grid: editorial + live phone (kept mounted) ---------- */
     .stage-body {
       position: relative;
       z-index: 2;
@@ -269,103 +268,117 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .editorial.is-switching {
       opacity: 0;
-      transform: translateY(0.8cqi);
+      transform: translateY(0.5cqi);
     }
 
     .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.8cqi;
+      font-size: 0.86cqi;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 1cqi;
+      letter-spacing: 0.04em;
+    }
+    .eyebrow > span:first-child {
       display: inline-flex;
       align-items: center;
-      gap: 0.45cqi;
-      font-size: 0.88cqi;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 0.85cqi;
-      letter-spacing: 0.01em;
+      gap: 0.7cqi;
+    }
+    .eb-num {
+      font-family: var(--font-num);
+      font-weight: 600;
+      font-size: 1.04cqi;
+      color: var(--seal);
+      letter-spacing: 0.02em;
+    }
+    .eb-sep {
+      display: inline-block;
+      width: 1.6cqi;
+      height: 1px;
+      background: var(--line-strong);
     }
     .time-badge {
-      font-family: var(--font-num);
-      font-size: 0.76cqi;
-      font-weight: 800;
-      padding: 0.16cqi 0.52cqi;
-      border-radius: 999px;
-      background: var(--accent-bg);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.68cqi;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 0.1cqi 0.46cqi;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      background: transparent;
     }
 
     h1.hero-title {
       margin: 0;
-      font-size: 3.15cqi;
-      line-height: 1.16;
-      letter-spacing: -0.03em;
-      font-weight: 900;
+      font-size: 3.05cqi;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      font-weight: 650;
+      color: var(--text);
     }
     .stage[data-layout="split"] h1.hero-title {
-      font-size: 2.52cqi;
-      line-height: 1.2;
+      font-size: 2.42cqi;
+      line-height: 1.24;
     }
+    /* 强调：朱砂色 + 细下划线，替代旧版渐变文字 */
     .grad-text {
-      background: var(--accent-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    :root[data-stage="night"] .grad-text {
-      background: linear-gradient(135deg, #6ee7b7 0%, #5eead4 50%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: var(--seal);
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.24em;
+      text-decoration-color: color-mix(in srgb, var(--seal) 45%, transparent);
     }
 
     .lead {
-      margin: 0.85cqi 0 0;
-      font-size: 1.12cqi;
-      line-height: 1.56;
+      margin: 1cqi 0 0;
+      font-size: 1.06cqi;
+      line-height: 1.66;
       color: var(--muted);
-      font-weight: 600;
-      max-width: 58ch;
+      font-weight: 400;
+      max-width: 60ch;
     }
     .stage[data-layout="split"] .lead {
-      font-size: 1.02cqi;
+      font-size: 0.98cqi;
     }
 
     .tag-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45cqi;
+      gap: 0.42cqi;
       margin-top: 1.05cqi;
     }
 
-    /* Slide 1: 6 Pain Points Grid */
+    /* ---------- Slide 1: pain-point ledger ---------- */
     .pain-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.05cqi;
-      margin-top: 1.75cqi;
+      margin-top: 1.9cqi;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
     .glass-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 1.35cqi;
-      padding: 1.18cqi 1.28cqi;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      padding: 1.2cqi 1.4cqi 1.15cqi;
       display: flex;
       flex-direction: column;
-      gap: 0.42cqi;
-      transition: background 0.4s ease, border-color 0.4s ease;
+      gap: 0.5cqi;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
     }
+    .glass-card:nth-child(3n) { border-right: 0; }
+    .glass-card:nth-last-child(-n + 3) { border-bottom: 0; }
     .glass-card.is-key {
-      border-color: var(--danger-bd);
-      background: linear-gradient(160deg, var(--glass-strong) 0%, var(--danger-bg) 160%);
-    }
-    :root[data-stage="night"] .glass-card.is-key {
-      background: linear-gradient(160deg, var(--glass-strong) 0%, rgba(244, 63, 94, 0.14) 100%);
+      box-shadow: inset 3px 0 0 var(--danger-dot);
     }
     .pain-top {
       display: flex;
@@ -374,276 +387,300 @@
       gap: 0.4cqi;
     }
     .pain-cat {
-      font-size: 0.96cqi;
-      font-weight: 850;
+      font-size: 1cqi;
+      font-weight: 650;
       color: var(--text);
     }
     .pain-badge {
-      font-size: 0.66cqi;
-      font-weight: 800;
-      padding: 0.14cqi 0.48cqi;
-      border-radius: 999px;
+      font-size: 0.64cqi;
+      font-weight: 600;
+      padding: 0.08cqi 0.42cqi;
+      border-radius: 3px;
       background: var(--danger-bg);
-      color: var(--danger-fg);
+      color: var(--danger);
       border: 1px solid var(--danger-bd);
       white-space: nowrap;
     }
     .pain-badge.soft {
-      background: var(--warn-bg);
-      color: var(--warn-fg);
-      border-color: var(--warn-bd);
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--line-strong);
     }
     .pain-desc {
       margin: 0;
       font-size: 0.82cqi;
-      line-height: 1.48;
+      line-height: 1.6;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 400;
     }
     .pain-quote {
       margin-top: auto;
-      padding-top: 0.25cqi;
+      padding-top: 0.55cqi;
+      border-top: 1px dashed var(--line);
       font-size: 0.76cqi;
-      font-weight: 800;
-      color: var(--accent);
+      font-weight: 600;
+      color: var(--text);
     }
-    .glass-card.is-key .pain-quote { color: var(--danger-fg); }
+    .glass-card.is-key .pain-quote { color: var(--danger); }
 
-    /* Slide 2: 4-Layer Non-Visual Architecture */
+    /* ---------- Slide 2: four-layer architecture ---------- */
     .arch-flow {
       display: grid;
       grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
       align-items: stretch;
-      gap: 0.7cqi;
+      gap: 0;
       margin-top: 1.8cqi;
     }
     .arch-col {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 1.4cqi;
-      padding: 1.2cqi 1.15cqi;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 1.1cqi 1.15cqi 0.6cqi;
       display: flex;
       flex-direction: column;
-      gap: 0.65cqi;
+      gap: 0.4cqi;
+      box-shadow: var(--shadow-sm);
     }
     .arch-col.is-highlight {
-      border-color: var(--accent-border);
-      background: linear-gradient(180deg, var(--glass-strong) 0%, var(--accent-bg) 100%);
+      box-shadow: inset 0 3px 0 var(--seal), var(--shadow-sm);
+      border-color: var(--line-strong);
     }
     .arch-step {
-      font-family: var(--font-num);
-      font-size: 0.72cqi;
-      font-weight: 850;
-      color: var(--accent);
-      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      font-size: 0.64cqi;
+      font-weight: 500;
+      color: var(--muted-soft);
+      letter-spacing: 0.14em;
     }
+    .arch-col.is-highlight .arch-step { color: var(--seal); }
     .arch-col h3 {
-      margin: 0;
+      margin: 0 0 0.25cqi;
       font-size: 1.08cqi;
-      font-weight: 850;
+      font-weight: 650;
+      letter-spacing: 0.01em;
     }
     .arch-list {
       display: grid;
-      gap: 0.42cqi;
-      margin-top: 0.15cqi;
+      gap: 0;
     }
     .arch-item {
-      padding: 0.48cqi 0.66cqi;
-      border-radius: 0.78cqi;
-      background: var(--glass-soft);
-      border: 1px solid var(--line);
-      font-size: 0.79cqi;
-      font-weight: 700;
-      line-height: 1.35;
+      padding: 0.52cqi 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.8cqi;
+      font-weight: 600;
+      line-height: 1.38;
       color: var(--text);
     }
     .arch-item small {
       display: block;
       font-size: 0.68cqi;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--muted);
-      margin-top: 0.08cqi;
+      margin-top: 0.1cqi;
     }
     .arch-arrow {
       display: grid;
       place-items: center;
-      color: var(--accent-bright);
-      font-size: 1.5cqi;
-      font-weight: 900;
+      width: 1.9cqi;
+      color: var(--muted-soft);
+      font-family: var(--font-num);
+      font-size: 0.95cqi;
+      font-weight: 400;
     }
     .arch-footer {
-      margin-top: 1.15cqi;
+      margin-top: 1.2cqi;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9cqi;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface-2);
+      overflow: hidden;
     }
     .mini-banner {
       display: flex;
       align-items: center;
       gap: 0.65cqi;
-      padding: 0.72cqi 1cqi;
-      border-radius: 1cqi;
-      background: var(--glass-strong);
-      border: 1px solid var(--line-strong);
-      font-size: 0.82cqi;
-      font-weight: 750;
+      padding: 0.78cqi 1.1cqi;
+      border-left: 1px solid var(--line);
+      font-size: 0.8cqi;
+      font-weight: 400;
+      color: var(--muted);
+      line-height: 1.5;
     }
-    .mini-banner b { color: var(--accent); }
+    .mini-banner:first-child { border-left: 0; }
+    .mini-banner b { color: var(--text); font-weight: 650; }
 
-    /* Split Slides: Spotlight Cards */
+    /* ---------- Split slides: ruled spotlight list ---------- */
     .spot-list {
       display: grid;
-      gap: 0.85cqi;
+      gap: 0;
       margin-top: 1.35cqi;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
     .spot-card {
       display: flex;
       align-items: flex-start;
-      gap: 0.9cqi;
-      padding: 1.02cqi 1.18cqi;
-      border-radius: 1.22cqi;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
+      gap: 1cqi;
+      padding: 0.95cqi 1.2cqi 0.95cqi 1.3cqi;
+      border-top: 1px solid var(--line);
+      box-shadow: inset 3px 0 0 var(--line-strong);
     }
+    .spot-card:first-child { border-top: 0; }
+    .spot-card.is-danger { box-shadow: inset 3px 0 0 var(--danger-dot); }
+    .spot-card.is-warn { box-shadow: inset 3px 0 0 var(--warn-dot); }
+    .spot-card.is-ok { box-shadow: inset 3px 0 0 var(--ok-dot); }
+    .spot-card.is-accent { box-shadow: inset 3px 0 0 var(--text); }
     .spot-num {
-      width: 2.05cqi;
-      height: 2.05cqi;
-      border-radius: 0.72cqi;
-      display: grid;
-      place-items: center;
-      font-family: var(--font-num);
-      font-size: 0.95cqi;
-      font-weight: 900;
-      background: var(--accent-bg);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
       flex: none;
+      min-width: 1.9cqi;
+      font-family: var(--font-num);
+      font-size: 1.12cqi;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--muted-soft);
+      letter-spacing: 0.02em;
     }
-    .spot-card.is-danger .spot-num { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-bd); }
-    .spot-card.is-warn .spot-num { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
-    .spot-card.is-ok .spot-num { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .spot-num::before { content: "0"; }
+    .spot-card.is-danger .spot-num { color: var(--danger); }
+    .spot-card.is-warn .spot-num { color: var(--warn); }
+    .spot-card.is-ok .spot-num { color: var(--ok); }
+    .spot-card.is-accent .spot-num { color: var(--text); }
     .spot-card h3 {
       margin: 0;
-      font-size: 1.02cqi;
-      font-weight: 850;
-      line-height: 1.25;
+      font-size: 1cqi;
+      font-weight: 650;
+      line-height: 1.3;
     }
     .spot-card p {
-      margin: 0.24cqi 0 0;
-      font-size: 0.84cqi;
-      line-height: 1.48;
+      margin: 0.26cqi 0 0;
+      font-size: 0.8cqi;
+      line-height: 1.6;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 400;
     }
 
     .metric-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75cqi;
-      margin-top: 1.05cqi;
+      margin-top: 1cqi;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
     }
     .metric-box {
-      padding: 0.72cqi 0.88cqi;
-      border-radius: 1.05cqi;
-      background: var(--glass-strong);
-      border: 1px solid var(--line-strong);
+      padding: 0.7cqi 1cqi 0.72cqi;
+      border-left: 1px solid var(--line);
       display: grid;
-      gap: 0.1cqi;
+      gap: 0.12cqi;
     }
+    .metric-box:first-child { border-left: 0; }
     .metric-box b {
       font-family: var(--font-num);
-      font-size: 1.36cqi;
-      font-weight: 900;
-      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5cqi;
+      font-weight: 600;
+      color: var(--text);
       line-height: 1.15;
+      letter-spacing: -0.01em;
     }
     .metric-box span {
-      font-size: 0.73cqi;
+      font-size: 0.7cqi;
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 500;
+      letter-spacing: 0.02em;
     }
 
-    /* Slide 7: Closing Pillars */
+    /* ---------- Slide 7: closing pillars ---------- */
     .pillar-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25cqi;
-      margin-top: 1.8cqi;
+      gap: 2.2cqi;
+      margin-top: 2cqi;
+      counter-reset: pillar;
     }
     .pillar {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 1.5cqi;
-      padding: 1.45cqi;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
+      border-top: 2px solid var(--rule);
+      padding-top: 1.05cqi;
       display: flex;
       flex-direction: column;
-      gap: 0.55cqi;
+      gap: 0.5cqi;
+    }
+    .pillar::before {
+      counter-increment: pillar;
+      content: "0" counter(pillar);
+      font-family: var(--font-num);
+      font-size: 1.05cqi;
+      font-weight: 600;
+      color: var(--seal);
+      letter-spacing: 0.02em;
     }
     .pillar-kicker {
-      font-size: 0.78cqi;
-      font-weight: 850;
-      color: var(--accent);
+      font-size: 0.7cqi;
+      font-weight: 600;
+      color: var(--muted-soft);
+      letter-spacing: 0.1em;
     }
     .pillar h3 {
-      margin: 0;
-      font-size: 1.32cqi;
-      font-weight: 900;
+      margin: 0.1cqi 0 0;
+      font-size: 1.36cqi;
+      font-weight: 650;
+      letter-spacing: -0.005em;
     }
     .pillar p {
       margin: 0;
-      font-size: 0.88cqi;
-      line-height: 1.56;
+      font-size: 0.86cqi;
+      line-height: 1.7;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 400;
     }
     .roadmap {
-      margin-top: 1.3cqi;
+      margin-top: 1.9cqi;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1cqi;
-      padding: 1cqi 1.35cqi;
-      border-radius: 1.25cqi;
-      background: var(--glass-strong);
-      border: 1px solid var(--accent-border);
+      padding: 0.95cqi 1.3cqi;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-sm);
     }
     .roadmap-steps {
       display: flex;
       align-items: center;
       gap: 0.7cqi;
       flex-wrap: wrap;
-      font-size: 0.86cqi;
-      font-weight: 800;
+      font-size: 0.84cqi;
+      font-weight: 500;
+      color: var(--muted-soft);
     }
     .roadmap-url {
-      font-family: var(--font-num);
-      font-size: 0.84cqi;
-      font-weight: 800;
-      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78cqi;
+      font-weight: 500;
+      color: var(--text);
       text-decoration: none;
-      padding: 0.36cqi 0.78cqi;
-      border-radius: 999px;
-      background: var(--accent-bg);
-      border: 1px solid var(--accent-border);
+      padding-bottom: 0.08cqi;
+      border-bottom: 1px solid var(--text);
       white-space: nowrap;
     }
+    .roadmap-url:hover { color: var(--seal); border-bottom-color: var(--seal); }
 
-    /* Right Column: Realistic Live Interactive Phone Frame */
+    /* ---------- Right column: live phone frame ---------- */
     .phone-wrap {
       flex: none;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      transition: width 0.42s cubic-bezier(0.2, 0.7, 0.2, 1),
                   opacity 0.32s ease,
-                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1),
                   margin 0.42s ease;
       width: 24.8cqi;
       position: relative;
@@ -652,19 +689,21 @@
       width: 0;
       opacity: 0;
       pointer-events: none;
-      transform: translateX(4cqi) scale(0.92);
+      transform: translateX(4cqi) scale(0.96);
       margin-left: -3.4cqi;
       overflow: hidden;
     }
 
     .phone-frame {
       position: relative;
-      height: 100%;
-      max-height: 46.8cqi;
+      height: calc(100% - 2.6cqi);
+      max-height: 45cqi;
+      margin-bottom: 2.6cqi;
       aspect-ratio: 390 / 818;
-      border-radius: 2.85cqi;
-      padding: 0.62cqi;
-      background: var(--bezel-edge);
+      border-radius: 2.6cqi;
+      padding: 0.5cqi;
+      background: var(--bezel);
+      border: 1px solid var(--bezel-line);
       box-shadow: var(--shadow-phone);
       display: flex;
       flex-direction: column;
@@ -673,27 +712,37 @@
       position: relative;
       flex: 1;
       width: 100%;
-      border-radius: 2.3cqi;
+      border-radius: 2.15cqi;
       overflow: hidden;
       background: var(--canvas);
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
     }
     .phone-notch {
       position: absolute;
-      top: 0.55cqi;
+      top: 0.95cqi;
       left: 50%;
       transform: translateX(-50%);
-      width: 6.2cqi;
-      height: 1.25cqi;
+      width: 4.6cqi;
+      height: 1.2cqi;
       border-radius: 999px;
-      background: #070d12;
+      background: #050607;
       z-index: 6;
       pointer-events: none;
-      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.14);
+    }
+    /* 顶部留出状态栏，避免刘海压住应用标题 */
+    .phone-inner::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2.05cqi;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      z-index: 1;
     }
     .phone-scale-host {
       position: absolute;
-      inset: 0;
+      inset: 2.05cqi 0 0 0;
       overflow: hidden;
     }
     .phone-iframe {
@@ -702,50 +751,56 @@
       border: 0;
       transform-origin: 0 0;
       display: block;
-      background: #eaf7f3;
+      background: var(--canvas);
     }
     .phone-badge {
       position: absolute;
-      bottom: -0.25cqi;
-      right: -0.9cqi;
+      top: calc(100% + 0.75cqi);
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 8;
-      padding: 0.28cqi 0.65cqi;
-      border-radius: 999px;
-      font-size: 0.68cqi;
-      font-weight: 800;
-      background: var(--glass-strong);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      box-shadow: var(--shadow-card);
+      white-space: nowrap;
+      padding: 0.26cqi 0.6cqi;
+      border-radius: 4px;
+      font-size: 0.66cqi;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      box-shadow: var(--shadow-md);
       pointer-events: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.28cqi;
+      gap: 0.36cqi;
     }
     .live-dot {
-      width: 0.45cqi;
-      height: 0.45cqi;
+      width: 0.42cqi;
+      height: 0.42cqi;
       border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+      background: var(--ok-dot);
     }
 
-    /* Footer Disclaimer Line inside Stage */
+    /* ---------- Stage footer ---------- */
     .stage-foot {
       position: relative;
       z-index: 3;
-      margin-top: 1.35cqi;
+      margin-top: 1.3cqi;
+      padding-top: 0.75cqi;
+      border-top: 1px solid var(--line-strong);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.72cqi;
+      gap: 2cqi;
+      font-size: 0.68cqi;
       color: var(--muted-soft);
-      font-weight: 650;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       flex: none;
     }
 
     /* =======================================================
-       Presenter Controls & Teleprompter (Hidden in Clean Mode H)
+       Presenter controls & teleprompter (hidden in clean mode H)
        ======================================================= */
     .dock-ctrl {
       position: fixed;
@@ -755,17 +810,15 @@
       z-index: 50;
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--bar-bg);
-      color: var(--bar-fg);
+      gap: 2px;
+      padding: 4px;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--line-strong);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-md), 0 14px 30px -18px rgba(0, 0, 0, 0.45);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       transition: opacity 0.22s ease, transform 0.22s ease;
       max-width: calc(100vw - 24px);
       flex-wrap: nowrap;
@@ -776,29 +829,60 @@
       color: inherit;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 5px 10px;
+      border-radius: 4px;
+      padding: 5px 9px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       white-space: nowrap;
-      transition: background 0.14s ease, border-color 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .dock-ctrl button:hover { background: var(--accent-bg); border-color: var(--accent-border); }
-    .dock-ctrl button.is-on { background: var(--accent-bright); color: #ffffff; border-color: transparent; }
-    .ctrl-sep { width: 1px; height: 18px; background: var(--line-strong); flex: none; }
+    .dock-ctrl button svg { width: 12px; height: 12px; flex: none; }
+    .dock-ctrl button:hover { background: var(--surface-2); border-color: var(--line); }
+    .dock-ctrl button:disabled { opacity: 0.35; cursor: default; background: transparent; border-color: transparent; }
+    .dock-ctrl button.is-on { background: var(--text); color: var(--inverse); border-color: var(--text); }
+    .dock-ctrl kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+    }
+    .dock-ctrl button.is-on kbd { border-color: currentColor; color: inherit; opacity: 0.7; }
+    .ctrl-sep { width: 1px; height: 18px; background: var(--line); flex: none; margin: 0 4px; }
     .ctrl-timer {
-      font-family: var(--font-num);
+      font-family: var(--font-num) !important;
       font-variant-numeric: tabular-nums;
-      min-width: 78px;
+      min-width: 92px;
       justify-content: center;
+      letter-spacing: 0.02em;
     }
+    .ctrl-timer::before {
+      content: "TIMER";
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--muted-soft);
+    }
+    .ctrl-timer.is-on::before { content: "REC"; color: var(--seal); }
+    #btn-theme::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid currentColor;
+      background: transparent;
+    }
+    :root[data-stage="night"] #btn-theme::before { background: currentColor; }
     .ctrl-page {
       font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
       font-size: 12px;
-      opacity: 0.78;
-      padding: 0 4px;
+      color: var(--muted);
+      padding: 0 6px;
       white-space: nowrap;
     }
 
@@ -808,35 +892,40 @@
       bottom: 62px;
       transform: translateX(-50%);
       z-index: 49;
-      width: min(860px, calc(100vw - 32px));
-      padding: 12px 18px;
-      border-radius: 18px;
+      width: min(880px, calc(100vw - 32px));
+      padding: 14px 20px 14px;
+      border-radius: 6px;
       background: var(--prompt-bg);
       color: var(--prompt-fg);
-      border: 1px solid rgba(94, 234, 212, 0.28);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
-      backdrop-filter: blur(16px);
+      border: 1px solid var(--prompt-line);
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.6);
       display: grid;
-      gap: 6px;
+      gap: 8px;
       font-size: 13.5px;
-      line-height: 1.58;
+      line-height: 1.7;
     }
     .teleprompter[hidden] { display: none; }
     .tp-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--prompt-line);
       font-size: 11.5px;
-      color: #5eead4;
-      font-weight: 800;
+      color: var(--prompt-muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
     }
+    #tp-window { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     .tp-cue {
       font-size: 12px;
-      color: #fcd34d;
-      font-weight: 700;
+      color: var(--prompt-cue);
+      font-weight: 500;
+      padding-left: 10px;
+      box-shadow: inset 2px 0 0 var(--prompt-cue);
     }
 
-    /* Clean Recording Mode (press H) */
+    /* Clean recording mode (press H) */
     body.clean-mode .dock-ctrl,
     body.clean-mode .teleprompter,
     body.clean-mode .phone-helper {
@@ -850,18 +939,19 @@
       right: 12px;
       z-index: 60;
       padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(8, 22, 32, 0.85);
-      color: #ecfef9;
+      border-radius: 4px;
+      background: #17191b;
+      color: #ebe8e1;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.3s ease;
     }
     .clean-hint.is-show { opacity: 1; }
 
-    /* Optional quick demo helper links on split slides (hidden in clean mode) */
+    /* Quick demo helper links on split slides (hidden in clean mode) */
     .phone-helper {
       margin-top: 0.95cqi;
       display: flex;
@@ -871,22 +961,24 @@
       transition: opacity 0.2s ease;
     }
     .helper-label {
-      font-size: 0.72cqi;
-      font-weight: 800;
+      font-size: 0.7cqi;
+      font-weight: 600;
       color: var(--muted-soft);
+      letter-spacing: 0.04em;
     }
     .helper-btn {
       font: inherit;
-      font-size: 0.74cqi;
-      font-weight: 750;
-      padding: 0.28cqi 0.66cqi;
-      border-radius: 999px;
-      background: var(--glass-strong);
-      border: 1px dashed var(--accent-border);
-      color: var(--accent);
+      font-size: 0.72cqi;
+      font-weight: 500;
+      padding: 0.24cqi 0.62cqi;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
       cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .helper-btn:hover { background: var(--accent-bg); border-style: solid; }
+    .helper-btn:hover { background: var(--surface); border-color: var(--text); }
   </style>
 </head>
 <body>
@@ -897,11 +989,9 @@
 
       <header class="stage-top">
         <div class="brand">
-          <span class="orb" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 7.3L21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5z"/></svg>
-          </span>
+          <span class="orb" aria-hidden="true">暖</span>
           <div>
-            <div class="brand-title">暖伴 · AI 非视觉照护与护理交接</div>
+            <div class="brand-title">暖伴 · 非视觉照护与护理交接</div>
             <div class="brand-meta">予安智伴 · JS2026-0084 · 数智金水青年黑客松 赛道 B AI 暖伴</div>
           </div>
         </div>
@@ -933,7 +1023,7 @@
 
       <footer class="stage-foot">
         <span id="foot-left">演示数据均为本地模拟数据 · 仅采集非视觉脱敏状态 · AI 仅作辅助记录与预警，不替代医疗诊断</span>
-        <span id="foot-right">建议录屏快捷键：←/→ 切页 · T 提词器 · H 纯净录屏 · F 全屏</span>
+        <span id="foot-right">快捷键　←/→ 切页 · 1–7 直达 · P 提词器 · T 日/夜 · H 纯净录屏 · F 全屏</span>
       </footer>
     </div>
   </div>
@@ -950,16 +1040,16 @@
 
   <!-- Floating Presenter Control Bar -->
   <nav class="dock-ctrl" id="dock-ctrl" aria-label="演示控制台">
-    <button type="button" id="btn-prev" title="上一页 (←)">◀ 上一页</button>
+    <button type="button" id="btn-prev" title="上一页 (←)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg>上一页</button>
     <span class="ctrl-page" id="ctrl-page">1 / 7</span>
-    <button type="button" id="btn-next" title="下一页 (→)">下一页 ▶</button>
+    <button type="button" id="btn-next" title="下一页 (→)">下一页<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg></button>
     <span class="ctrl-sep"></span>
-    <button type="button" class="ctrl-timer" id="btn-timer" title="开始/暂停计时 (Space)">⏱ 00:00</button>
-    <button type="button" id="btn-theme" title="切换日/夜舞台 (D)">☀ 日/夜</button>
-    <button type="button" id="btn-prompt" title="开关提词器 (T)">📝 提词</button>
-    <button type="button" id="btn-reset" title="重置手机演示数据 (R)">↻ 重置手机</button>
-    <button type="button" id="btn-clean" title="纯净录屏模式，隐藏所有控制条 (H)">🎬 纯净</button>
-    <button type="button" id="btn-full" title="全屏 (F)">⛶ 全屏</button>
+    <button type="button" class="ctrl-timer" id="btn-timer" title="开始/暂停计时 (Space / M，双击归零)">00:00</button>
+    <button type="button" id="btn-theme" title="切换日/夜舞台 (T / D)">日间</button>
+    <button type="button" id="btn-prompt" title="开关提词器 (P)">提词 <kbd>P</kbd></button>
+    <button type="button" id="btn-reset" title="重置手机演示数据 (R)">重置手机 <kbd>R</kbd></button>
+    <button type="button" id="btn-clean" title="纯净录屏模式，隐藏所有控制条 (H)">纯净 <kbd>H</kbd></button>
+    <button type="button" id="btn-full" title="全屏 (F)">全屏 <kbd>F</kbd></button>
   </nav>
 
   <div class="clean-hint" id="clean-hint">已进入纯净录屏模式 · 按 H 恢复控制条</div>
@@ -974,7 +1064,7 @@
         eyebrow: '01 · 养老院一线实地调研痛点',
         title: '为什么很多养老院的智能设备，<br><span class="grad-text">最后都闲置在抽屉里？</span>',
         lead: '我们梳理了养老机构一线护理的 6 类真实痛点——护理员每天双腿跑断、手写到半夜，而传统监控与手环又过不了隐私与误报关。',
-        cue: '🎬 动作：停留 15–20 秒，语速沉稳，重读 3 张红色高亮卡，然后按 → 切到架构页。',
+        cue: '动作：停留 15–20 秒，语速沉稳，重读 3 张红色高亮卡，然后按 → 切到架构页。',
         script: '「大家好，我们是予安智伴。在实地调研养老机构时，我们发现了六个非常扎心的日常痛点：夜间巡视全靠双腿按一到四级护理跑；血压体温大小便全部手写；更关键的是这三个红线问题——房间绝对不允许装监控、以前买过的楼层手环因为三楼呼叫串到四楼手表而闲置、固定整点打卡反而让护理员陷入“刚去过却打不了卡”的尴尬。为此，我们打造了“暖伴”。」',
         body: () => `
           <div class="pain-grid">
@@ -994,19 +1084,19 @@
               <div class="pain-quote">→ 需要蓝牙回填 + 阈值与趋势提醒</div>
             </article>
             <article class="glass-card is-key">
-              <div class="pain-top"><span class="pain-cat">呼叫串层错报</span><span class="pain-badge">核心痛点 ★</span></div>
+              <div class="pain-top"><span class="pain-cat">呼叫串层错报</span><span class="pain-badge">核心痛点</span></div>
               <p class="pain-desc">曾用楼层手环，但三楼老人呼叫频繁传到四楼手表，老人表达困难，设备现已基本闲置。</p>
-              <div class="pain-quote">★ 必须房间硬绑定 + 楼层物理隔离</div>
+              <div class="pain-quote">→ 必须房间硬绑定 + 楼层物理隔离</div>
             </article>
             <article class="glass-card is-key">
-              <div class="pain-top"><span class="pain-cat">死板整点打卡</span><span class="pain-badge">核心痛点 ★</span></div>
+              <div class="pain-top"><span class="pain-cat">死板整点打卡</span><span class="pain-badge">核心痛点</span></div>
               <p class="pain-desc">大小便、血压、巡视全手写；固定整点打卡导致“刚去换完尿垫却打不了卡”，被迫折返跑。</p>
-              <div class="pain-quote">★ 必须「照护即打卡」弹性核销</div>
+              <div class="pain-quote">→ 必须「照护即打卡」弹性核销</div>
             </article>
             <article class="glass-card is-key">
-              <div class="pain-top"><span class="pain-cat">合规与隐私红线</span><span class="pain-badge">核心红线 ★</span></div>
+              <div class="pain-top"><span class="pain-cat">合规与隐私红线</span><span class="pain-badge">核心红线</span></div>
               <p class="pain-desc">房间严禁安装监控摄像头；硬件与记录必须同时满足民政、消防、保险举证要求。</p>
-              <div class="pain-quote">★ 必须全屋非视觉 + 不可篡改审计链</div>
+              <div class="pain-quote">→ 必须全屋非视觉 + 不可篡改审计链</div>
             </article>
           </div>
         `
@@ -1019,7 +1109,7 @@
         eyebrow: '02 · 整体解决方案与非视觉架构',
         title: '<span class="grad-text">无摄像头感知</span> × 防串层路由 × AI 语音交接',
         lead: '不装一颗摄像头、不替代医疗诊断——用四层轻量架构把“硬件感知、防串层联动、护理记录、合规举证”串成一条一线真正愿意用的闭环。',
-        cue: '🎬 动作：从左到右口播四层架构，强调“零影像”和“硬绑定网关”，然后按 → 进入真机演示。',
+        cue: '动作：从左到右口播四层架构，强调“零影像”和“硬绑定网关”，然后按 → 进入真机演示。',
         script: '「暖伴采用四层纯非视觉架构：最左侧在卧室、卫生间与大厅部署 60GHz 毫米波雷达、压电睡眠垫、门磁和 NFC 门牌，全程零摄像头、零影像；中间通过房间节点与楼层网关硬绑定，把信号物理隔离在对应楼层，彻底根治串层；上层由 AI 暖伴把护理员口述转成六维结构化记录，强制人工复核；最后沉淀为双向语音交接单与民政、保险举证级审计台账。下面直接看手机端实机演示。」',
         body: () => `
           <div class="arch-flow">
@@ -1068,9 +1158,9 @@
             </div>
           </div>
           <div class="arch-footer">
-            <div class="mini-banner">🛡️ <span><b>隐私红线：</b>无摄像头零影像，语音转写确认后原音频自动销毁</span></div>
-            <div class="mini-banner">🔥 <span><b>消防合规：</b>低功耗阻燃独立供电，设备离线自动转人工高频巡视</span></div>
-            <div class="mini-banner">⚖️ <span><b>安全边界：</b>AI 仅作辅助记录与预警，不替代执业医师医疗诊断</span></div>
+            <div class="mini-banner"><span><b>隐私红线：</b>无摄像头零影像，语音转写确认后原音频自动销毁</span></div>
+            <div class="mini-banner"><span><b>消防合规：</b>低功耗阻燃独立供电，设备离线自动转人工高频巡视</span></div>
+            <div class="mini-banner"><span><b>安全边界：</b>AI 仅作辅助记录与预警，不替代执业医师医疗诊断</span></div>
           </div>
         `
       },
@@ -1082,8 +1172,8 @@
         eyebrow: '03 · 场景一：日班录入与弹性巡视',
         title: '一句话录入六维体征，<br><span class="grad-text">「照护即打卡」免折返</span>',
         lead: '右侧是真实可操作的 1F 一楼护理区看板：按四级到一级护理自动排序，展示实时非视觉状态、巡视倒计时与 6 格体征砖块。',
-        cue: '🎬 手机操作：① 点底部光球「说一条记录」→ 点「示例：体征偏高」（或蓝牙偏高）→「确认保存」看「照护即打卡」回执 → ② 再点「示例：排便+1累计」保存 → ③ 点「7床」抬头看 3 日血压趋势图 → 返回看板。',
-        script: '「进入日班看板，床位按四级到一级护理自动排序，9 床四级卧床已逾期 8 分钟，7 床三级处于弹性时间窗。点底部光球，我们既可以语音口述，也可以点蓝牙体征仪一键回填。看示例“体征偏高”：血压 152/94 和体温 37.8 度立刻自动标红，对比老人个人基线给出复测提醒。重点看下方勾选的“照护即打卡”——保存后系统自动顺带核销 7 床本轮巡视、重置 45 分钟倒计时，彻底消灭“刚去过却打不了卡”的折返跑。如果下午又排便一次，口述会自动累加为 2 次而不是覆盖；点进 7 床详情，还能看到非接触心率呼吸与近 3 日血压趋势图。」',
+        cue: '手机操作：① 点底部「说一条记录」→ 点「示例：体征偏高」（或蓝牙偏高）→「确认保存」看「照护即打卡」回执 → ② 再点「示例：排便+1累计」保存 → ③ 点「7床」抬头看 3 日血压趋势图 → 返回看板。',
+        script: '「进入日班看板，床位按四级到一级护理自动排序，9 床四级卧床已逾期 8 分钟，7 床三级处于弹性时间窗。点底部录入按钮，我们既可以语音口述，也可以点蓝牙体征仪一键回填。看示例“体征偏高”：血压 152/94 和体温 37.8 度立刻自动标红，对比老人个人基线给出复测提醒。重点看下方勾选的“照护即打卡”——保存后系统自动顺带核销 7 床本轮巡视、重置 45 分钟倒计时，彻底消灭“刚去过却打不了卡”的折返跑。如果下午又排便一次，口述会自动累加为 2 次而不是覆盖；点进 7 床详情，还能看到非接触心率呼吸与近 3 日血压趋势图。」',
         tags: [
           ['is-ok', '一～四级护理'],
           ['is-accent', '蓝牙一键回填'],
@@ -1133,9 +1223,9 @@
         window: '1:10 – 1:45',
         eyebrow: '04 · 场景二：夜间预警与防串层联动',
         title: '三楼呼叫绝不串层，<br><span class="grad-text">无摄像头还原事发经过</span>',
-        lead: '切换晚班深海护眼模式（背景随手机联动变暗），现场演示防串层网关拦截、认知障碍老人卫生间滞留时间轴与误报闭环。',
-        cue: '🎬 手机操作：① 点右上角切「晚班」→ ② 点守护条「跨层拦截」（可点绿条看路由图）→ ③ 点「滞留预警」展开 9 床无影像时间轴 → 依次点「接单·我这就去」→「确认到场」→「完成处置」（顺手指出下方 4 个一键标误报按钮）。',
-        script: '「切到晚班深海护眼模式，整个界面柔和不刺眼。先看防串层：模拟三楼老人发起呼叫，因为房间节点硬绑定在三楼网关，信号精准送达三楼手表，一楼本机静默拦截零误响。再看最棘手的夜间安全：触发 9 床卫生间滞留预警——9 床是四级卧床合并认知障碍的老人，出了事说不清经过。在零摄像头前提下，系统用睡眠垫、门磁和毫米波雷达串联出客观事件时间轴：02:11 离床、02:13 入厕、02:33 滞留满 20 分钟才升级报警，避免单点误报。点击接单，床头同步亮绿灯并语音安抚；到场自动计时并顺带核销本轮巡视；若确认为翻身或查房误报，一键标记即可反哺优化阈值。」',
+        lead: '切换晚班低亮度暗色模式（背景随手机联动变暗），现场演示防串层网关拦截、认知障碍老人卫生间滞留时间轴与误报闭环。',
+        cue: '手机操作：① 点右上角切「晚班」→ ② 点守护条「跨层拦截」（可点绿条看路由图）→ ③ 点「滞留预警」展开 9 床无影像时间轴 → 依次点「接单·我这就去」→「确认到场」→「完成处置」（顺手指出下方 4 个一键标误报按钮）。',
+        script: '「切到晚班低亮度暗色模式，整个界面柔和不刺眼。先看防串层：模拟三楼老人发起呼叫，因为房间节点硬绑定在三楼网关，信号精准送达三楼手表，一楼本机静默拦截零误响。再看最棘手的夜间安全：触发 9 床卫生间滞留预警——9 床是四级卧床合并认知障碍的老人，出了事说不清经过。在零摄像头前提下，系统用睡眠垫、门磁和毫米波雷达串联出客观事件时间轴：02:11 离床、02:13 入厕、02:33 滞留满 20 分钟才升级报警，避免单点误报。点击接单，床头同步亮绿灯并语音安抚；到场自动计时并顺带核销本轮巡视；若确认为翻身或查房误报，一键标记即可反哺优化阈值。」',
         tags: [
           ['is-ok', '防串层零误响'],
           ['is-danger', '无影像时间轴'],
@@ -1186,7 +1276,7 @@
         eyebrow: '05 · 场景三：人工复核与双向语音交接',
         title: 'AI 强制人工复核，<br><span class="grad-text">一键语音播报交接摘要</span>',
         lead: '严守“AI 不越权诊断”底线；支持日班 ↔ 晚班双向交接汇总，护理员边走路边听语音就能把异常和缺项全部接稳。',
-        cue: '🎬 手机操作：①（可选）点「说一条记录」→「示例：不适自述」展示必须勾选人工核对 → ② 点底栏「交接」→「生成交接」→ ★点击绿色播放条录进真实语音播报（播 6–8 秒即可暂停）→ ③ 发布 → 右上角切班次 →「确认接班（双签）」。',
+        cue: '手机操作：①（可选）点「说一条记录」→「示例：不适自述」展示必须勾选人工核对 → ② 点底栏「交接」→「生成交接」→ ★点击语音播报条录进真实语音播报（播 6–8 秒即可暂停）→ ③ 发布 → 右上角切班次 →「确认接班（双签）」。',
         script: '「对于老人自述头晕这类高风险信息，AI 不会擅自下结论，而是强制弹出“请人工核实”复选框，确认后才写入待跟进。交班时进入交接页，暖伴支持日班和晚班双向自动汇总——把未闭环不适、超标体征置顶，同时列出本班弹性巡视次数、省下的折返次数、平均响应秒数和跨层拦截数。最受一线欢迎的是一键语音播报，我们来听一段——（播放 6 秒原声）。发布后切到下一班次一键双签，接班清晰不漏项。」',
         tags: [
           ['is-danger', '不适强制复核'],
@@ -1238,7 +1328,7 @@
         eyebrow: '06 · 场景四：合规审计与离线兜底',
         title: '民政 · 消防 · 保险全对齐，<br><span class="grad-text">设备离线自动人工兜底</span>',
         lead: '一份可打印、可导出的举证级审计台账，加上硬件离线容错与适老化大字号，让院长买得放心、护理员用得顺手。',
-        cue: '🎬 手机操作：① 在「交接」页点「审计台账」展示白底可打印单据（支持 PDF / CSV）→ 关闭 → ② 点底栏「设置」→ 演示切一下「特大 20px」字号 → 点「模拟离线」看自动切回人工 30 分钟巡视兜底 → 展开「消防应急疏散优先名单」。',
+        cue: '手机操作：① 在「交接」页点「审计台账」展示白底可打印单据（支持 PDF / CSV）→ 关闭 → ② 点底栏「设置」→ 演示切一下「特大 20px」字号 → 点「模拟离线」看自动切回人工 30 分钟巡视兜底 → 展开「消防应急疏散优先名单」。',
         script: '「在合规方面，交接页一键打开审计台账，包含防篡改校验码、六维记录表、预警响应秒数、原话溯源和双签栏，支持直接打印存 PDF 或导出 CSV，满足民政检查与保险理赔举证。在设置页，还提供三档适老化大字号；如果某间房雷达意外离线，点“模拟离线”可以看到系统立即告警，并将该床自动切回人工 30 分钟高频巡视兜底；下方还按四级卧床优先生成了消防应急疏散名单。」',
         tags: [
           ['is-ok', 'PDF / CSV 导出'],
@@ -1290,7 +1380,7 @@
         eyebrow: '07 · 项目价值与落地路线',
         title: '用有温度的非视觉 AI，<br><span class="grad-text">让每一次照护都被温柔托住</span>',
         lead: '不替人做决定，也不侵犯老人尊严——把护理员从重复跑腿和手写台账里解放出来，把时间真正还给床边的陪伴。',
-        cue: '🎬 动作：稳稳收尾，停留 3 秒后结束录屏。',
+        cue: '动作：稳稳收尾，停留 3 秒后结束录屏。',
         script: '「总结来说，暖伴带来三方共赢：让护理员少跑腿、少手写；让老人在零监控的尊严下获得更快响应；让院方拿到符合民政、消防、保险要求的完整留痕。当前线上原型采用模拟数据运行，下一步我们将联合单楼层试点接入毫米波雷达、睡眠垫与蓝牙体征仪，逐步走向全院推广。谢谢各位评委，欢迎通过 GitHub Pages 在线体验！」',
         body: () => `
           <div class="pillar-grid">
@@ -1357,8 +1447,8 @@
 
     function applyStageTheme(mode) {
       document.documentElement.dataset.stage = mode;
-      stageShiftPill.textContent = mode === 'night' ? '🌙 晚班深海舞台' : '☀ 日班薄荷舞台';
-      btnTheme.textContent = mode === 'night' ? '🌙 晚班' : '☀ 日班';
+      stageShiftPill.textContent = mode === 'night' ? '晚班舞台' : '日班舞台';
+      btnTheme.textContent = mode === 'night' ? '夜间' : '日间';
     }
 
     function scalePhoneIframe() {
@@ -1404,6 +1494,13 @@
       ).join('');
     }
 
+    // "03 · 场景一…" → 编号单独排版（textContent 仍以编号开头，便于验收脚本读取）
+    function eyebrowHtml(text) {
+      const [num, ...rest] = String(text).split(' · ');
+      if (!rest.length) return text;
+      return `<b class="eb-num">${num}</b><i class="eb-sep" aria-hidden="true"></i>${rest.join(' · ')}`;
+    }
+
     function renderSlide(instant = false) {
       const s = SLIDES[index];
       stage.dataset.layout = s.layout;
@@ -1418,7 +1515,7 @@
           ? `<div class="tag-row">${s.tags.map(([cls, lbl]) => `<span class="pill ${cls}">${lbl}</span>`).join('')}</div>`
           : '';
         editorial.innerHTML = `
-          <div class="eyebrow"><span>${s.eyebrow}</span><span class="time-badge">${s.window}</span></div>
+          <div class="eyebrow"><span>${eyebrowHtml(s.eyebrow)}</span><span class="time-badge">${s.window}</span></div>
           <h1 class="hero-title">${s.title}</h1>
           <p class="lead">${s.lead}</p>
           ${tagsHtml}
@@ -1486,7 +1583,7 @@
           timerSec++;
           const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
           const s = String(timerSec % 60).padStart(2, '0');
-          btnTimer.textContent = `⏱ ${m}:${s}`;
+          btnTimer.textContent = `${m}:${s}`;
         }, 1000);
       }
     }
@@ -1529,7 +1626,7 @@
     btnTimer.addEventListener('click', toggleTimer);
     btnTimer.addEventListener('dblclick', () => {
       timerSec = 0;
-      btnTimer.textContent = '⏱ 00:00';
+      btnTimer.textContent = '00:00';
     });
     btnTheme.addEventListener('click', toggleTheme);
     btnPrompt.addEventListener('click', togglePrompt);
