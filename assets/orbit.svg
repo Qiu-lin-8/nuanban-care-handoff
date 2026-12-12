@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 210" fill="none">
+<defs>
+<radialGradient id="gl" cx=".36" cy=".38" r=".71"><stop stop-color="#e6f1ff"/><stop offset=".43" stop-color="#afcaff"/><stop offset=".73" stop-color="#b1afff"/><stop offset=".9" stop-color="#ede4ff"/><stop offset="1" stop-color="#8185ff"/></radialGradient>
+<linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#f6edff"/><stop offset=".78" stop-color="#8b71ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="ring" x1=".1" y1=".3" x2=".87" y2=".63"><stop stop-color="#cccdff"/><stop offset=".14" stop-color="#faf7ff"/><stop offset=".28" stop-color="#a395fe"/><stop offset=".44" stop-color="#d8eaff"/><stop offset=".58" stop-color="#969eff"/><stop offset=".76" stop-color="#f8ebff"/><stop offset="1" stop-color="#c3c4ff"/></linearGradient>
+<linearGradient id="shine" x1=".16" y1="0" x2=".85" y2=".8"><stop stop-color="#fff"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".72" stop-color="#b67dff" stop-opacity=".1"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<ellipse cx="114" cy="183" rx="54" ry="6" fill="#7771ff" opacity=".26" filter="url(#blur)"/>
+<path d="M28 140C11 103 107 52 175 66L191 97C160 70 41 158 28 140" fill="url(#ring)" stroke="url(#rim)"/>
+<circle cx="109" cy="101" r="73" fill="url(#gl)" stroke="url(#rim)" stroke-width="2" opacity=".88"/>
+<circle cx="109" cy="101" r="67" fill="url(#shine)"/>
+<path d="M45 89Q57 25 130 36" stroke="#fff" stroke-width="3" opacity=".93" filter="url(#blur)"/>
+<path d="M28 139C43 169 124 42 173 65 197 76 201 116 165 132 190 103 160 90 119 131 70 183 35 171 28 139Z" fill="url(#ring)" stroke="url(#rim)" stroke-width="2" opacity=".92"/>
+<path d="M36 145C73 158 158 22 190 86" stroke="white" stroke-width="1.6" opacity=".94"/>
+<path d="M65 165C109 173 172 56 189 101" stroke="#fff" stroke-width="2" opacity=".7" filter="url(#blur)"/>
+</svg>

@@ -1,0 +1,184 @@
+#view .manage {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#view .manage .page {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#view .manage .page > .heading:first-child {
+  margin-top: 4px;
+}
+#view .manage .bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: 12px;
+  background: #f7f8fde6;
+  backdrop-filter: blur(10px);
+}
+#view .manage .bar .logo {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#view .manage .bar button {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding-inline: 12px;
+}
+#view .manage .recap {
+  justify-content: center;
+  text-align: left;
+}
+#view .manage .muted {
+  margin: 0;
+}
+#view .manage form.panel {
+  margin: 0;
+}
+#view .manage .split {
+  display: grid;
+  gap: 8px;
+}
+#view .manage .panel .spread {
+  align-items: flex-start;
+  gap: 12px;
+}
+#view .manage .panel .face {
+  margin-top: 2px;
+}
+#view .manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#view .manage-actions button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tint);
+  font-size: 0.88rem;
+}
+#view .danger {
+  color: #b23148;
+  background: #ffe8ed;
+  border-radius: 32px;
+  min-height: 48px;
+  padding: 10px 14px;
+}
+#view .manage-actions .danger {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+#view .form-error {
+  color: #b23148;
+  background: #ffe8ed;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin: 0;
+}
+#view .form-error:empty {
+  display: none;
+}
+#view input[type='hidden'] {
+  display: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+#view .row .reassign {
+  width: min(46%, 168px);
+  min-height: 40px;
+  padding: 6px 8px;
+  flex-shrink: 0;
+}
+#view #manage-list .empty,
+#view .manage .split .empty {
+  grid-column: 1 / -1;
+}
+#view .manage .kv b {
+  font-variant-numeric: tabular-nums;
+}
+#view .manage .kv + .kv {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#view .manage-nav {
+  z-index: 4;
+}
+#view .manage-nav button {
+  min-width: 0;
+  padding-inline: 0;
+  font-size: 0.72rem;
+}
+#view .manage-nav button span {
+  position: relative;
+}
+#view .manage-nav .count {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #fc816a;
+  color: #fff;
+  border: 1.5px solid #fff;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 16px;
+}
+#view dialog .circle {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+@media (max-width: 420px) {
+  #view .manage .pair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #view .manage .row {
+    flex-wrap: wrap;
+  }
+  #view .row .reassign {
+    width: 100%;
+  }
+}
+@media (min-width: 400px) {
+  #view .manage-nav button {
+    font-size: 0.8rem;
+  }
+}
+@media (min-width: 700px) {
+  #view .manage .split {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+}
+@media (min-width: 950px) {
+  #view .manage {
+    padding-top: 74px;
+  }
+  #view .manage .bar {
+    top: 78px;
+  }
+  #view .manage .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #view .manage-nav {
+    width: min(760px, calc(100vw - 32px));
+  }
+  #view .manage-nav button {
+    font-size: 0.95rem;
+  }
+}

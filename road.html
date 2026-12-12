@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>暖伴 · 下一班，谁再问一句？</title>
+<link rel="icon" href="assets/heart.svg">
+<style>
+:root{--b:#5059e8;--ink:#1c2345;--mute:#606b8d;--line:#dfe4fc;font:clamp(16px,1.47vw,32px)/1.58 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f7f8ff}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{background:radial-gradient(ellipse 60% 75% at 83% 40%,#e2e2ff 0,transparent 87%),linear-gradient(115deg,#fff 5%,#f3f8ff 75%);min-height:100svh;display:flex;flex-direction:column;padding:0 6.2vw}
+header,footer,.brand,nav,.buttons,.person,.line,.strip{display:flex;align-items:center;gap:.66rem}
+header,footer{justify-content:space-between;min-height:11svh;flex-wrap:wrap;padding:.65rem 0}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+a,button{font:inherit;cursor:pointer;color:var(--b);background:transparent;border:none;text-decoration:none;padding:0}
+button:focus-visible,a:focus-visible{outline:.15rem solid var(--b);outline-offset:.12rem}
+.brand{color:var(--ink);font-size:1.3rem;font-weight:800;gap:.38rem}
+.brand img{width:1.55rem}
+small,header span,footer span{font-size:.76rem;color:var(--mute)}
+header span{border-left:1px solid #bfc7e2;padding-left:.8rem;margin-left:.3rem;font-weight:400}
+nav button,nav a,footer button{font-size:.78rem;font-weight:600;background:#ffffffbc;padding:.43rem .86rem;border:1px solid #dce1fc;border-radius:99px}
+nav a:hover,nav button:hover,footer button:hover,.buttons a:hover{background:#e4e8ff}
+main{flex:1;display:grid;align-items:center;padding:2.1rem 0}
+section{display:grid;grid-template-columns:1.06fr 1fr;gap:5vw;align-items:center;animation:show .38s ease both}
+section[hidden]{display:none}
+@keyframes show{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){section{animation:none}}
+h1,h2{font-size:clamp(38px,4.25vw,110px);line-height:1.28;letter-spacing:-.047em;margin:.62rem 0 1rem;font-weight:750}
+h1{font-size:clamp(42px,4.82vw,132px)}
+em{color:var(--b);font-style:normal}
+p{color:var(--mute);max-width:24em;font-size:1.01rem}
+.tag{color:var(--b);font-weight:650;font-size:.8rem;letter-spacing:.12em}
+.art{position:relative;text-align:center}
+.art img{width:90%;max-height:54svh;display:block;margin:auto;filter:drop-shadow(0 1rem 2rem #7580ee33)}
+.art .strip{position:absolute;bottom:5%;right:5%;box-shadow:0 .5rem 2rem #4956af17}
+.strip{background:#ffffffed;border:1px solid white;border-radius:3rem;padding:.48rem 1rem .48rem .5rem;font-size:.85rem}
+.face{width:2.55rem;aspect-ratio:1;border-radius:50%;background:url(assets/people.png) 0 0/400%;display:inline-block;flex:none}
+.day{background-position:0 100%}.night{background-position:66.666% 100%}
+.panel{background:#ffffffeb;box-shadow:0 1rem 3.5rem #31399a12;border-radius:1.45rem;padding:1.6rem;border:1px solid white}
+.person small,.line small{display:block}
+.quote{font-size:1.28rem;line-height:1.58;font-weight:bold;border-radius:1rem 1rem 1rem .16rem;background:#eef0ff;padding:1rem;margin:1.2rem 0}
+.line{gap:.85rem;padding:.83rem 0}
+.line+.line{border-top:1px solid var(--line)}
+.line:last-child{padding-bottom:0}
+.line:first-child{padding-top:0}
+.line strong{font-size:1.07rem}
+.line em{font-weight:700;font-size:.86rem;min-width:3.25rem}
+.line div{flex:1}
+.buttons{flex-wrap:wrap;margin-top:1.35rem;gap:.55rem}
+.buttons a{padding:.6rem 1.12rem;border-radius:99px;background:white;box-shadow:0 .2rem 1rem #5864d015;font-weight:600;font-size:.85rem}
+.buttons a:first-child,#next{color:white;background:var(--b)}
+.buttons a:first-child:hover,#next:hover{background:#3945d1}
+.steps{display:flex;align-items:center;gap:.4rem}
+.steps button{display:flex;align-items:center;background:none;padding:.5rem 0;border:none}
+.steps button:before{content:"";width:2.6rem;height:.28rem;background:#dce1f7;border-radius:99px}
+.steps button[aria-current]:before{background:var(--b)}
+.steps span{font-variant-numeric:tabular-nums;margin-left:.65rem}
+button:disabled{opacity:.35;cursor:default}
+.note{margin-top:.86rem;display:block}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+:root{font-size:16px}section{grid-template-columns:1fr;gap:1.6rem}h1,h2{font-size:clamp(32px,8.6vw,52px)}
+main{padding:1.4rem 0}body{padding:0 5vw}header,footer{min-height:4.5rem}
+header span{display:none}.art img{max-height:32svh}.panel{padding:1.2rem}.steps button:before{width:1rem}.steps{gap:.22rem}
+footer{position:sticky;bottom:0;background:#f7f8fff2;z-index:2}.steps span{margin-left:.28rem}
+nav a,nav button{padding:.44rem .72rem}.line{padding:.6rem 0}.buttons{margin-top:.85rem}.quote{font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img alt="" src="assets/heart.svg">暖伴<span>养老机构照护记录与交接</span></a><nav><a href="./" target="_blank" rel="noopener">打开产品 ↗</a><button id="full">全屏</button></nav></header>
+<main aria-live="polite">
+<section>
+<div><div class="tag">暖伴 · 产品路演</div><h1>一句话记下，<br><em>下一班接得住。</em></h1><p>从王阿姨的一顿晚饭，看一条照护记录怎样变成有人负责、有结果可查的任务。</p><small class="note">演示机构 · 12 位虚构长辈 · 30 天模拟记录</small></div>
+<figure class="art"><img src="assets/orbit.svg" alt=""><div class="strip"><i class="face"></i>07 床 · 王玉兰的晚餐</div></figure>
+</section>
+<section hidden>
+<div><div class="tag">17:30　日班即将结束</div><h2>“晚点再问问”，<br><em>谁会记得？</em></h2><p>王阿姨说她还不饿。日班护理员要去另一间房帮忙，等她忙完，晚班已经到了。</p></div>
+<figure class="panel"><div class="person"><i class="face"></i><div><strong>王玉兰</strong><small>102 房 · 07 床</small></div></div><div class="quote">“今天先吃半碗，剩下的晚点我再吃。”</div><p>晚班翻到“晚饭吃了半碗”这行字，能知道还有件事要做吗？</p></figure>
+</section>
+<section hidden>
+<div><div class="tag">17:32　周晓梅 · 日班</div><h2>只说一遍，<br><em>记下两件事。</em></h2><p>一条记录留住当时的情况，一项任务提醒下一步。护理员核对床号、内容和时间后再保存。</p><div class="buttons"><a href="./?demo=day" target="_blank" rel="noopener">打开日班记录 ↗</a></div></div>
+<figure class="panel"><div class="person"><i class="face day"></i><strong>周晓梅的原话</strong></div><div class="quote">7床晚饭吃了半碗，想晚点再吃，交班后再问问。</div><div class="line"><em>记录</em><div><strong>王玉兰 · 晚餐吃了半碗</strong></div></div><div class="line"><em>待办</em><div><strong>再问王阿姨是否想吃晚饭</strong><small>护理员补充约定时间 19:00</small></div></div></figure>
+</section>
+<section hidden>
+<div><div class="tag">18:00　陈雨晴 · 晚班</div><h2>签收那一刻，<br><em>责任才转过去。</em></h2><p>签收前，任务仍归日班。期间若记录被更正或任务有变化，接班人需等日班核对并重新发布。</p><div class="buttons"><a href="./?demo=night" target="_blank" rel="noopener">打开晚班交接 ↗</a><a href="./?demo=day" target="_blank" rel="noopener">返回日班 ↗</a></div></div>
+<figure class="panel">
+<div class="line"><i class="face day"></i><div><strong>周晓梅发布交接单</strong><small>待签收 · 日班仍可处理</small></div><em>17:55</em></div>
+<div class="line"><i class="face night"></i><div><strong>陈雨晴签收</strong><small>任务转入晚班待办，可查看来源记录</small></div><em>18:00</em></div>
+<div class="line"><i class="face"></i><div><strong>“又吃了几口，已经饱了。”</strong><small>陈雨晴填入结果，写回王阿姨的时间线</small></div><em>19:02</em></div>
+<small class="note">情景示例 · 现场操作以实际时间为准</small>
+</figure>
+</section>
+<section hidden>
+<div><div class="tag">同一位长辈 · 三种需要</div><h2>谁来帮我？<br><em>家里能知道吗？</em></h2><p>王阿姨可以直接发出求助，家属能看到获准分享的生活记录，负责人能查到每一步由谁处理。</p><div class="buttons"><a href="./?demo=elder" target="_blank" rel="noopener">长辈求助 ↗</a><a href="./?demo=family" target="_blank" rel="noopener">家属 ↗</a><a href="./?demo=manager" target="_blank" rel="noopener">负责人 ↗</a></div></div>
+<figure class="panel"><div class="line"><em>长辈</em><div><strong>想喝水，点一次求助</strong><small>看见从等待接单、到场到完成的进度</small></div></div>
+<div class="line"><em>家属</em><div><strong>看到分享的晚餐记录</strong><small>给护理组留言，内部交班备注留在组内</small></div></div>
+<div class="line"><em>负责人</em><div><strong>查求助进度，安排接下来的人手</strong><small>管理床位、护理组、计划和任务转派</small></div></div>
+</figure>
+</section>
+<section hidden>
+<div><div class="tag">下一步 · 邀请一个护理组试用</div><h2>少漏一件事，<br><em>少追问一次。</em></h2><p>建议先用一周观察原流程，再用两周试用暖伴。对照同组、同班次的数据，核对遗漏和新增负担。</p><small class="note">当前为模拟演示，尚无实测成效。分析依据已有记录，需人工核对。网页求助依赖联网与页面刷新，不能替代院内紧急呼叫。</small></div>
+<figure class="panel"><div class="line"><em>01</em><div><strong>记录是否更快？</strong><small>观察同类事项从开始填写到保存的中位用时</small></div></div><div class="line"><em>02</em><div><strong>交班是否少遗漏？</strong><small>抽查应跟进事项中，到期仍无结果的占比</small></div></div><div class="line"><em>03</em><div><strong>求助是否有人接？</strong><small>核对发起至接单的中位用时，另计未接单数</small></div></div></figure>
+</section>
+</main>
+<footer><div class="steps" aria-label="跳至指定页"></div><nav><button id="prev">← 上一页</button><button id="next">下一页 →</button></nav></footer>
+<script>
+const $=s=>document.querySelector(s), slides=[...document.querySelectorAll('section')], total=slides.length;
+let index=0, start;
+const steps=slides.map((s,i)=>{const button=document.createElement('button');button.setAttribute('aria-label','第 '+(i+1)+' 页');button.onclick=()=>show(i);$('.steps').append(button);return button});
+const count=document.createElement('span');$('.steps').append(count);
+function show(n){
+ index=Math.max(0,Math.min(total-1,n));
+ slides.forEach((s,i)=>{s.hidden=i!==index;steps[i].toggleAttribute('aria-current',i===index)});
+ count.textContent='0'+(index+1)+' / 0'+total;
+ $('#prev').disabled=index===0;$('#next').textContent=index===total-1?'回到开场 ↺':'下一页 →';
+ history.replaceState(null,'','#'+(index+1));scrollTo(0,0);
+}
+$('#prev').onclick=()=>show(index-1);
+$('#next').onclick=()=>show((index+1)%total);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key===' '&&e.target.matches('button,a'))return;
+ const actions={ArrowRight:index+1,ArrowLeft:index-1,PageDown:index+1,PageUp:index-1,' ':index+1,Home:0,End:total-1};
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();show(actions[e.key])}
+});
+document.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
+document.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dx=start.clientX-t.clientX;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(start.clientY-t.clientY)*1.4)show(index+Math.sign(dx));start=null},{passive:true});
+$('#full').hidden=!document.fullscreenEnabled;
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}};
+document.addEventListener('fullscreenchange',()=>$('#full').textContent=document.fullscreenElement?'退出全屏':'全屏');
+show((Number(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

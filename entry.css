@@ -1,0 +1,22 @@
+body:not([data-role=care]) :is(#nav,#top){display:none}
+body[data-role=guest]{background:radial-gradient(ellipse at 18% 40%,#e1e7ff,transparent 52%),#f6f7ff;padding-bottom:0}
+.gate{min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;padding-block:32px;max-width:1010px;margin:auto}
+.gate .intro{padding:10px 0 20px}
+.gate h1{font-size:clamp(36px,4.4vw,64px);letter-spacing:-.045em;line-height:1.22}
+.gate .orb{width:230px;display:block;margin:38px 0 22px}
+.gate p{color:var(--sub);margin:14px 0 20px}
+.entry{box-shadow:0 20px 70px #29356f0c;border-radius:32px;background:#ffffffeb;padding:clamp(20px,3vw,38px)}
+.switcher{display:flex;padding:4px;border-radius:16px;background:#f2f4fb;margin-bottom:28px}
+.switcher button{flex:1;border-radius:13px;padding:10px 0;color:var(--sub);font-size:14px}
+.switcher .chosen{background:white;color:var(--brand);box-shadow:var(--shadow)}
+.entry .row{padding:13px 4px;color:var(--ink);width:100%;border-bottom:1px solid var(--line)}
+.entry .row:hover{background:#f4f6ff}
+.entry small{display:block;color:var(--sub);font-size:13px}
+.entry #choices>small{margin-top:18px}
+.entry .face{width:46px;height:46px}
+.entry #authError{color:#ac4351;font-size:14px}
+.entry #authError:empty{display:none}
+.entry form{display:grid;gap:18px}
+.disconnected:after{content:'连接中断，正在重试';position:fixed;top:4px;left:50%;transform:translateX(-50%);background:#983811;color:white;padding:4px 12px;border-radius:12px;z-index:100}
+@media(max-width:820px){.gate{display:block;max-width:480px;padding-top:14px}.gate .orb{float:right;width:100px;margin:0}.gate h1{font-size:29px;margin:14px 0}.gate h1 br,.gate .intro p{display:none}.gate .intro>a{font-size:14px}.entry{border-radius:22px}.entry .row{padding-block:10px}.switcher{margin-bottom:18px}.entry p{font-size:14px;margin:8px 0}}
+@media(max-width:530px){.gate .orb{width:78px}.gate h1 br{display:block}}

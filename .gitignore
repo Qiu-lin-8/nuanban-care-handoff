@@ -9,3 +9,6 @@ server/data.db
 server/data.db-*
 server/*-export.json
 asr/vendor/
+server/*.sqlite3*
+__pycache__/
+.pytest_cache/
