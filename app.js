@@ -985,6 +985,10 @@ function settings() {
         '<p class="muted" style="font-size:.76rem">模拟两台设备各自离线录入、随后联网合并：记录一条不丢、冲突按确定规则收敛，两个合并顺序结果必须完全一致。</p>' +
         '<div class="button-row">' + button('open-asr', ICONS.mic + '端侧语音前端（VAD 自动断句，纯本地）', '', 'secondary full') + '</div>' +
         '<p class="muted" style="font-size:.76rem">语音在浏览器内完成分帧、能量/零交叉分析与自动断句，音频不发出任何网络请求；可现场打开开发者工具 Network 面板核对。</p>' +
+        '<div class="button-row" style="display:grid;grid-template-columns:1fr 1fr">' +
+          button('open-roadshow', '打开路演全景介绍页', '', 'secondary') +
+          button('open-showcase', '打开 16:9 录屏舞台', '', 'secondary') +
+        '</div>' +
       '</section>' +
     '</div>';
 }
@@ -2291,6 +2295,8 @@ const actions = {
   'open-crdt'() { showCrdtSheet(); },
   'rerun-crdt'() { showCrdtSheet(); },
   'open-asr'() { window.location.href = './asr.html'; },
+  'open-roadshow'() { window.location.href = './roadshow.html'; },
+  'open-showcase'() { window.location.href = './showcase.html'; },
   'copy-disclosure'() {
     const text = sheet.querySelector('#disclosure-json')?.textContent || '';
     if (!text) return;

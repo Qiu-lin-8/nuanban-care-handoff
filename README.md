@@ -2,7 +2,7 @@
 
 > **参赛队伍**：予安智伴 ｜ **作品编号**：`JS2026-0084` ｜ **赛道**：数智金水·青年黑客松 · 赛道 B「AI 暖伴」  
 > **核心理念**：把时间还给老人，把尊严留给房间——替一线护理员接住琐碎、易错、高风险的那部分。  
-> **交付形态**：零构建依赖、零第三方包的原生 ES Module 移动 Web 交互原型（[`index.html`](./index.html)） + 16:9 实时联动演示舞台（[`showcase.html`](./showcase.html)）
+> **交付形态**：零构建依赖、零第三方包的原生 ES Module 移动 Web 交互原型（[`index.html`](./index.html)） + 16:9 实时联动演示舞台（[`showcase.html`](./showcase.html)） + 双模式路演全景手册（[`roadshow.html`](./roadshow.html)）
 
 ---
 
@@ -27,7 +27,7 @@
 | 评分维度 | 权重 | 暖伴核心回应 | 代码 / 原型可验证位置 |
 | :--- | :---: | :--- | :--- |
 | **1. 痛点洞察与场景真实性** | 20% | 明确界定 **老人 / 护理员 / 院方与家属** 三类主体在 6 个具体护理环节的真实卡点（详见下节） | 6 大痛点矩阵 & `showcase.html` 6 章节脚本 |
-| **2. 方案设计与功能完整度** | 25% | 贯通「分级看板 → 语音/蓝牙录入 → 弹性核销 → 预警闭环 → 防串层路由 → 双向双签 → 审计导出 → 离线兜底与消防疏散」 | [`domain.js`](./domain.js)（1,162 行纯领域逻辑）+ [`app.js`](./app.js)（2,288 行交互编排） |
+| **2. 方案设计与功能完整度** | 25% | 贯通「分级看板 → 语音/蓝牙录入 → 弹性核销 → 预警闭环 → 防串层路由 → 双向双签 → 审计导出 → 离线兜底与消防疏散」 | [`domain.js`](./domain.js)（1,670 行纯领域逻辑）+ [`app.js`](./app.js)（2,635 行交互编排） |
 | **3. 模拟验收表现（任务完成度）** | 25% | 提供 **6 组可逐步执行的角色扮演验收脚本**，支持一键示例/蓝牙模拟/预警触发与一键重置初始态 | 见下方 [模拟验收脚本](#角色扮演模拟验收脚本评委-3-分钟验收清单) |
 | **4. 适老交互与安全边界** | 15% | **双向适老**（长辈无语言图标键+绿灯安抚；大龄护工三档字号+单列防溢出+日/晚班护眼双主题）+ 零影像/医疗免责/离线兜底 | [`style.css`](./style.css)（`data-font`/`data-shift`/`prefers-reduced-motion`）& `settings` 页 |
 | **5. 人工智能使用与边界说明** | 10% | **严格区分原型已实现与生产规划**：坦诚披露本地确定性中文语义解析引擎与模拟 IoT 数据边界，不虚标黑盒能力 | 见下方 [AI 能力与模拟边界说明](#ai-技术使用与数据边界说明) |
@@ -155,15 +155,16 @@ stateDiagram-v2
 
 ## 技术实现与工程质量说明
 
-### 目录与模块划分（纯原生，总计 ~9,125 行）
+### 目录与模块划分（纯原生，总计 ~12,800 行）
 
 | 文件 | 行数 | 职责说明 |
 | :--- | :---: | :--- |
 | [`index.html`](./index.html) | 61 | 手机端主应用语义化入口（原生 `<dialog>` 底部抽屉、`aria-live` 提示区、独立打印容器 `#print-sheet`、内联 SVG favicon） |
-| [`domain.js`](./domain.js) | 1,671 | **纯领域逻辑层（无 DOM 依赖）**：分级元数据、种子数据（业务日自动锚定到当天）、中文数字与多字段语义解析、体征异常与跨日趋势、弹性巡视核销、版本化批处理 + `supersededBy` 同日去重、防串层模拟、交接单生成与双签校验、**纯 JS SHA-256 + 哈希链**、**Merkle 选择性披露**、**CUSUM 变化点检测**、**2-opt 巡视路径规划**、**CRDT 离线协同合并**（`mergeStates` / `checkConvergence`）、TTS 文本规范化、CSV 生成 |
-| [`app.js`](./app.js) | 2,629 | **UI 渲染与状态编排层**：四 Tab 路由、Web Locks 原子存储、交接草稿落盘、Web Speech API 听写与播报、SVG 刻度环与 3 日血压折线图、楼层走廊巡视路径图、巡视路线卡与算法解释面板、Merkle 举证包与第三方验真面板、双终端离线协同演示、预警 SLA 实时计时器、审计单打印与 Blob 下载、HTML 实体转义防 XSS |
+| [`domain.js`](./domain.js) | 1,670 | **纯领域逻辑层（无 DOM 依赖）**：分级元数据、种子数据（业务日自动锚定到当天）、中文数字与多字段语义解析、体征异常与跨日趋势、弹性巡视核销、版本化批处理 + `supersededBy` 同日去重、防串层模拟、交接单生成与双签校验、**纯 JS SHA-256 + 哈希链**、**Merkle 选择性披露**、**CUSUM 变化点检测**、**2-opt 巡视路径规划**、**CRDT 离线协同合并**（`mergeStates` / `checkConvergence`）、TTS 文本规范化、CSV 生成 |
+| [`app.js`](./app.js) | 2,635 | **UI 渲染与状态编排层**：四 Tab 路由、Web Locks 原子存储、交接草稿落盘、Web Speech API 听写与播报、SVG 刻度环与 3 日血压折线图、楼层走廊巡视路径图、巡视路线卡与算法解释面板、Merkle 举证包与第三方验真面板、双终端离线协同演示、预警 SLA 实时计时器、审计单打印与 Blob 下载、HTML 实体转义防 XSS |
 | [`style.css`](./style.css) | 2,528 | **设计系统与适老化样式**：Ward Ledger 纸面/墨色设计语言、日/晚双主题 CSS 变量、桌面侧栏 + 右侧抽屉布局、三档字号响应布局、低动效支持、`@media print` 独立台账打印样式 |
 | [`showcase.html`](./showcase.html) | 1,668 | **16:9（`1920×1080`）录屏与路演舞台**：等比缩放容器、同源 `iframe` 实机交互、`MutationObserver` + `localStorage` 双向实时状态同步、7 章节导览与导演控制条 |
+| [`roadshow.html`](./roadshow.html) | 1,716 | **12 章节双模式路演全景手册**：支持长卷阅读与全屏路演投影切换（`P`）、日/晚双主题（`T`）、演讲提词与计时器（`N`）、交互式语音解析与真 SHA-256 Merkle 现场篡改验真、配 [`assets/roadshow/`](./assets/roadshow) 实机截图与定制摄影配图，双击 `file://` 离线即开 |
 | [`tests/domain.test.mjs`](./tests/domain.test.mjs) | 263 | **领域层回归测试**（`node:test`，零依赖）：SHA-256 标准向量、哈希链与篡改检测、业务日期推导、口语解析 7 组、写入门控、离线兜底、CSV BOM |
 | [`tests/asr-robustness.test.mjs`](./tests/asr-robustness.test.mjs) | 78 | **ASR 脏文本鲁棒性**：纯汉字数字、无标点连说、口语冗余、同音床号、口误自纠正、跨楼层隔离、无关内容不产幻觉 |
 | [`scripts/verify-chain.mjs`](./scripts/verify-chain.mjs) | 59 | **举证链校验器**：`node scripts/verify-chain.mjs` 自检（构造→校验→篡改→定位）；传导出的 `handoffs.json` 可校验真实台账 |
@@ -172,7 +173,7 @@ stateDiagram-v2
 | [`tests/crdt.test.mjs`](./tests/crdt.test.mjs) | 200 | **CRDT 收敛性测试**：30 组随机种子验证交换律、结合律、幂等；两条离线记录不丢、同批去重、告警状态单调、时间轴不重、双端核销一致 |
 | [`vad.js`](./vad.js) | 170 | **端侧语音活动检测（纯函数、零依赖）**：分帧 + RMS/ZCR 双特征 + 自适应噪声底 + 双门限迟滞状态机 + 短片段过滤 |
 | [`tests/vad.test.mjs`](./tests/vad.test.mjs) | 150 | **VAD 算法测试**：起止精度 <150ms、纯噪声不误报、短脉冲过滤、高频噪声不误判、600ms 停顿切两段、150ms 停顿不切碎、底噪抬升鲁棒 |
-| [`asr.html`](./asr.html) | 300 | **端侧语音前端页面**：离线样例自检（真实 5.6s 语音切成 3 段）+ 麦克风实时检测 + 波形与门限可视化，音频零网络请求 |
+| [`asr.html`](./asr.html) | 352 | **端侧语音前端页面**：离线样例自检（真实 5.6s 语音切成 3 段）+ 麦克风实时检测 + 波形与门限可视化，音频零网络请求 |
 | [`scripts/asr_probe.py`](./scripts/asr_probe.py) | 80 | **离线中文 ASR 探针**（sherpa-onnx + Paraformer int8）：本地识别，不联网 |
 | [`scripts/asr_to_record.mjs`](./scripts/asr_to_record.mjs) | 48 | **ASR 文本 → 六维记录桥接**：把识别结果直接喂给 `parseUtterance`，验证"脏文本能否被安全接住" |
 | [`server/app.py`](./server/app.py) | 516 | **最小后端骨架**（纯标准库：http.server + sqlite3 + hashlib）：多机构/多角色 RBAC、记录幂等与 supersede、楼层网关防串层、交接 SHA-256 链 |
@@ -234,9 +235,11 @@ python -m http.server 8080
 npx serve . -l 8080
 ```
 
-启动后访问以下两个入口：
-- **手机端交互原型**：`http://localhost:8080/index.html`（移动端直接全屏体验，桌面端建议按需调整窗口宽度）
+启动后可访问以下四个入口：
+- **双端交互原型**：`http://localhost:8080/index.html`（桌面端侧栏+抽屉，移动端全屏适老交互）
+- **12 章全景路演手册**：`http://localhost:8080/roadshow.html`（长卷阅读 + 全屏路演投影 `P` 键切换，亦支持直接双击本地文件离线打开）
 - **16:9 录屏与答辩舞台**：`http://localhost:8080/showcase.html`（内置实机 `iframe` + 实时状态同步 + 7 章节双向联动）
+- **端侧语音 VAD 实验页**：`http://localhost:8080/asr.html`（浏览器内零网络请求自动断句与波形检测）
 
 ### `showcase.html` 演示快捷键
 

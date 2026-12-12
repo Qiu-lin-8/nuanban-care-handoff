@@ -26,6 +26,9 @@ jobs:
       - name: 领域层单测
         run: node tests/domain.test.mjs
 
+      - name: ASR 脏文本鲁棒性测试
+        run: node tests/asr-robustness.test.mjs
+
       - name: 端侧 VAD 算法测试
         run: node tests/vad.test.mjs
 
@@ -45,5 +48,7 @@ jobs:
           test -f domain.js
           test -f style.css
           test -f showcase.html
+          test -f asr.html
+          test -f roadshow.html
           test -f .nojekyll
           echo "静态入口齐备"

@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="zh-CN" data-shift="day" data-mode="scroll">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暖伴（NuanBan）· 非视觉照护与护理交接路演全景手册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b8321f'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23fff' stroke-opacity='.6'/%3E%3Cpath d='M10 10h12M16 10v12M10 16h12M11 22h10' stroke='%23fff' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --font-num: "SF Pro Display", "Bahnschrift", "DIN Alternate", "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", "Consolas", "Menlo", monospace;
+      --font-seal: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+
+      --canvas: #f2f0ea;
+      --surface: #fdfcf9;
+      --surface-2: #f7f5f0;
+      --line: #e3dfd5;
+      --line-strong: #cdc8bb;
+      --rule: #1a1c1e;
+
+      --text: #17191b;
+      --muted: #5b6066;
+      --muted-soft: #8b9096;
+      --inverse: #fdfcf9;
+
+      --seal: #b8321f;
+      --ok-bg: rgba(31, 90, 71, 0.08);
+      --ok-text: #1f5a47;
+      --ok-border: rgba(31, 90, 71, 0.28);
+      --ok-dot: #2f8a68;
+
+      --warn-bg: rgba(176, 116, 22, 0.09);
+      --warn-text: #8a5a0c;
+      --warn-border: rgba(176, 116, 22, 0.38);
+      --warn-dot: #c58a1e;
+
+      --danger-bg: rgba(184, 50, 31, 0.08);
+      --danger-text: #a52a17;
+      --danger-border: rgba(184, 50, 31, 0.36);
+      --danger-dot: #c8361f;
+
+      --shadow-sm: 0 1px 0 rgba(23, 25, 27, 0.04);
+      --shadow-md: 0 2px 6px rgba(23, 25, 27, 0.05), 0 12px 28px -16px rgba(23, 25, 27, 0.22);
+      --shadow-lg: 0 24px 60px -20px rgba(23, 25, 27, 0.35);
+
+      --r-xs: 4px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --nav-h: 58px;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    :root[data-shift="night"] {
+      color-scheme: dark;
+      --canvas: #0e1012;
+      --surface: #15181b;
+      --surface-2: #1a1d21;
+      --line: #262a2f;
+      --line-strong: #363b41;
+      --rule: #e9e6df;
+
+      --text: #ebe8e1;
+      --muted: #a1a5aa;
+      --muted-soft: #72777d;
+      --inverse: #0e1012;
+
+      --seal: #e2604a;
+      --ok-bg: rgba(116, 199, 163, 0.09);
+      --ok-text: #86d2b0;
+      --ok-border: rgba(116, 199, 163, 0.32);
+      --ok-dot: #5fbf96;
+
+      --warn-bg: rgba(229, 180, 81, 0.1);
+      --warn-text: #e9be66;
+      --warn-border: rgba(229, 180, 81, 0.38);
+      --warn-dot: #e5b451;
+
+      --danger-bg: rgba(255, 107, 87, 0.1);
+      --danger-text: #ff8a76;
+      --danger-border: rgba(255, 107, 87, 0.4);
+      --danger-dot: #ff6b57;
+
+      --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 26px -14px rgba(0, 0, 0, 0.72);
+      --shadow-lg: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    html {
+      background: var(--canvas);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--canvas);
+      background-image: radial-gradient(var(--line) 0.8px, transparent 0.8px);
+      background-size: 24px 24px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    ::selection { background: var(--text); color: var(--inverse); }
+    h1, h2, h3, h4, p, ul, ol, blockquote { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+    img { display: block; max-width: 100%; }
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ---------- Top Bar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--nav-h);
+      background: color-mix(in srgb, var(--canvas) 93%, transparent);
+      backdrop-filter: saturate(140%) blur(10px);
+      -webkit-backdrop-filter: saturate(140%) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      height: 100%;
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 3vw, 2rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+    .brand-seal {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--r-xs);
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: var(--seal);
+      color: #fff;
+      font-family: var(--font-seal);
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+    }
+    .brand-copy { display: grid; gap: 0.04rem; min-width: 0; }
+    .brand-title { font-size: 0.94rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-progress {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-inline: 0.5rem;
+    }
+    .top-progress .seg {
+      width: 16px;
+      height: 3px;
+      background: var(--line-strong);
+      transition: background 0.2s ease, width 0.2s ease;
+      cursor: pointer;
+    }
+    .top-progress .seg.is-active { background: var(--seal); width: 26px; }
+
+    .top-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: nowrap; }
+    .btn {
+      min-height: 34px;
+      padding: 0.28rem 0.72rem;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--text); }
+    .btn.primary { background: var(--text); color: var(--inverse); border-color: var(--text); }
+    .btn.primary:hover { opacity: 0.9; }
+    .btn.is-seal { background: var(--seal); color: #fff; border-color: var(--seal); }
+    .btn.is-seal:hover { opacity: 0.92; }
+    .btn.sm { min-height: 28px; padding: 0.18rem 0.56rem; font-size: 0.72rem; }
+    .btn[aria-pressed="true"] { background: var(--text); color: var(--inverse); border-color: var(--text); }
+    .btn kbd {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      padding: 0 0.28rem;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      opacity: 0.65;
+    }
+    .btn svg { width: 14px; height: 14px; flex: none; }
+
+    /* ---------- Right TOC Rail (Scroll Mode Desktop) ---------- */
+    .toc-rail {
+      position: fixed;
+      right: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: grid;
+      gap: 0.22rem;
+      padding: 0.55rem 0.45rem;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.2rem 0.42rem;
+      border-radius: var(--r-xs);
+      font-size: 0.68rem;
+      color: var(--muted-soft);
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.is-active { color: var(--text); font-weight: 650; }
+    .toc-link .n { font-family: var(--font-mono); font-size: 0.64rem; color: var(--muted-soft); }
+    .toc-link.is-active .n { color: var(--seal); }
+    @media (max-width: 1420px) {
+      .toc-rail { display: none; }
+    }
+
+    /* ---------- Layout Container & Chapters ---------- */
+    .book {
+      max-width: 1220px;
+      margin-inline: auto;
+      padding: 1.8rem clamp(1rem, 3.2vw, 2.2rem) 5rem;
+      display: grid;
+      gap: 3.6rem;
+    }
+
+    .chapter {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: clamp(1.35rem, 3vw, 2.3rem);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 1.35rem;
+      scroll-margin-top: calc(var(--nav-h) + 1rem);
+    }
+
+    /* Chapter Header */
+    .ch-head {
+      display: grid;
+      gap: 0.55rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 550;
+      letter-spacing: 0.04em;
+    }
+    .eyebrow .no {
+      font-family: var(--font-mono);
+      color: var(--seal);
+      font-weight: 700;
+    }
+    .eyebrow .dash {
+      width: 22px;
+      height: 1px;
+      background: var(--line-strong);
+    }
+    .eyebrow .tag-chip {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 0.06rem 0.4rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xs);
+      color: var(--muted);
+    }
+    .ch-title {
+      font-size: clamp(1.45rem, 2.7vw, 2.05rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+    }
+    .ch-title .em {
+      color: var(--seal);
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.16em;
+      text-decoration-color: color-mix(in srgb, var(--seal) 42%, transparent);
+    }
+    .ch-lead {
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 78ch;
+      line-height: 1.62;
+    }
+
+    /* ---------- Grid Primitives ---------- */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+    .grid-2-wide { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 1.25rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+    .stack { display: grid; gap: 0.85rem; }
+
+    /* Ledger Table-Grid Boxes */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .kpi-cell {
+      padding: 0.85rem 1rem;
+      display: grid;
+      gap: 0.22rem;
+    }
+    .kpi-cell + .kpi-cell { border-left: 1px solid var(--line); }
+    .kpi-cell b { font-family: var(--font-num); font-size: 1.55rem; font-weight: 700; line-height: 1.1; }
+    .kpi-cell span { font-size: 0.74rem; color: var(--muted); }
+    .kpi-cell small { font-size: 0.68rem; color: var(--muted-soft); }
+
+    /* Status Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--r-xs);
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+    .tag.ok { color: var(--ok-text); border-color: var(--ok-border); background: var(--ok-bg); }
+    .tag.warn { color: var(--warn-text); border-color: var(--warn-border); background: var(--warn-bg); }
+    .tag.danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
+    .tag.ink { color: var(--inverse); border-color: var(--text); background: var(--text); }
+
+    /* Image Frame */
+    .fig {
+      margin: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+      box-shadow: var(--shadow-md);
+    }
+    .fig img { width: 100%; height: auto; object-fit: cover; }
+    .fig.contain img { object-fit: contain; background: var(--canvas); }
+    .fig figcaption {
+      padding: 0.48rem 0.8rem;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .fig figcaption b { color: var(--text); font-weight: 600; }
+
+    /* Cover Layout */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .cover-title {
+      font-size: clamp(1.95rem, 3.6vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .cover-quote {
+      padding: 0.65rem 0.95rem;
+      border-left: 3px solid var(--seal);
+      background: var(--surface-2);
+      font-size: 0.95rem;
+      font-weight: 550;
+      color: var(--text);
+    }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .cover-cta { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.2rem; }
+
+    /* Pain Matrix */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+    .pain-cell {
+      padding: 1rem 1.05rem;
+      display: grid;
+      gap: 0.45rem;
+      align-content: start;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .pain-cell:nth-child(3n) { border-right: 0; }
+    .pain-cell:nth-last-child(-n + 3) { border-bottom: 0; }
+    .pain-cell.is-red { box-shadow: inset 3px 0 0 var(--danger-dot); background: var(--danger-bg); }
+    .pain-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .pain-top h3 { font-size: 0.96rem; font-weight: 650; }
+    .pain-cell p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+    .pain-sol { font-size: 0.78rem; font-weight: 600; color: var(--ok-text); margin-top: 0.2rem; }
+    .pain-cell.is-red .pain-sol { color: var(--danger-text); }
+
+    /* Tables */
+    .ledger-table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow-x: auto;
+      background: var(--surface);
+    }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    .ledger-table th, .ledger-table td {
+      padding: 0.58rem 0.78rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .ledger-table tr:last-child td { border-bottom: 0; }
+    .ledger-table th {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--rule);
+      font-weight: 650;
+      font-size: 0.74rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .ledger-table td.num-col { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    .ledger-table td:first-child { white-space: nowrap; }
+
+    /* Point List (Left Accent Bar) */
+    .point-list {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+    .point-item {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .point-item:last-child { border-bottom: 0; }
+    .point-item.is-ok { box-shadow: inset 3px 0 0 var(--ok-dot); }
+    .point-item.is-warn { box-shadow: inset 3px 0 0 var(--warn-dot); }
+    .point-item.is-danger { box-shadow: inset 3px 0 0 var(--danger-dot); }
+    .point-num { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--seal); padding-top: 0.08rem; }
+    .point-item h4 { font-size: 0.9rem; font-weight: 650; margin-bottom: 0.2rem; }
+    .point-item p { font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+
+    /* Interactive Demo Box */
+    .lab-box {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      padding: 0.95rem 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .lab-head b { font-size: 0.84rem; }
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip-btn {
+      min-height: 28px;
+      padding: 0.16rem 0.62rem;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 0.74rem;
+      font-weight: 550;
+      color: var(--muted);
+    }
+    .chip-btn:hover { border-color: var(--text); color: var(--text); }
+    .chip-btn[aria-pressed="true"] { background: var(--text); color: var(--inverse); border-color: var(--text); }
+    .chip-btn.is-danger[aria-pressed="true"] { background: var(--danger-dot); border-color: var(--danger-dot); color: #fff; }
+
+    .lab-quote {
+      font-size: 0.82rem;
+      padding: 0.5rem 0.72rem;
+      border-left: 2px solid var(--text);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .parsed-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .pm-card {
+      padding: 0.48rem 0.62rem;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      background: var(--surface);
+      display: grid;
+      gap: 0.12rem;
+    }
+    .pm-card.is-danger { border-color: var(--danger-border); background: var(--danger-bg); }
+    .pm-card.is-warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .pm-card span { font-size: 0.68rem; color: var(--muted); }
+    .pm-card b { font-family: var(--font-num); font-size: 0.94rem; font-weight: 650; }
+    .pm-card.is-danger b { color: var(--danger-text); }
+    .pm-card.is-warn b { color: var(--warn-text); }
+    .lab-verdict {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .lab-verdict.is-danger { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+    .lab-verdict.is-warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+
+    /* Dual Phone Showcase Frame (Chapter 4) */
+    .dual-ui {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    /* Timeline & State Machine (Chapter 6) */
+    .sm-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+    .sm-step {
+      padding: 0.65rem 0.7rem;
+      background: var(--surface-2);
+      border-right: 1px solid var(--line);
+      display: grid;
+      gap: 0.18rem;
+    }
+    .sm-step:last-child { border-right: 0; }
+    .sm-step i { font-style: normal; font-family: var(--font-mono); font-size: 0.64rem; color: var(--seal); }
+    .sm-step b { font-size: 0.8rem; }
+    .sm-step span { font-size: 0.7rem; color: var(--muted); line-height: 1.38; }
+
+    .tl-box {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      display: grid;
+      gap: 0.55rem;
+    }
+    .tl-row { display: grid; grid-template-columns: 50px 84px minmax(0, 1fr); gap: 0.55rem; align-items: baseline; font-size: 0.79rem; }
+    .tl-row .t { font-family: var(--font-mono); font-weight: 600; }
+    .tl-row .s { font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r-xs); padding: 0 0.35rem; text-align: center; }
+
+    /* Merkle Live Box */
+    .hash-line {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.38rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      background: var(--surface);
+      align-items: center;
+    }
+    .hash-line span { color: var(--muted); }
+    .hash-line code { font-family: var(--font-mono); font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* SVG Charts */
+    .svg-card {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      padding: 0.9rem 1rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .svg-card svg { width: 100%; height: auto; display: block; }
+
+    /* Launchpad */
+    .launch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+    .launch-card {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      padding: 1.05rem;
+      background: var(--surface-2);
+      display: grid;
+      gap: 0.55rem;
+      align-content: space-between;
+      transition: border-color 0.15s ease;
+    }
+    .launch-card:hover { border-color: var(--text); }
+    .launch-card h3 { font-size: 1rem; }
+    .launch-card p { font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 4.2rem;
+      transform: translateX(-50%);
+      width: min(760px, calc(100vw - 2rem));
+      max-height: 38vh;
+      overflow-y: auto;
+      z-index: 65;
+      background: var(--text);
+      color: var(--inverse);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      padding: 1rem 1.2rem;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      gap: 0.6rem;
+    }
+    .notes-drawer[hidden] { display: none; }
+    .notes-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--inverse) 18%, transparent); padding-bottom: 0.45rem; }
+    .notes-head b { font-size: 0.85rem; }
+    .notes-body { font-size: 0.86rem; line-height: 1.65; }
+    .notes-rule {
+      font-size: 0.75rem;
+      padding: 0.45rem 0.7rem;
+      border-left: 2px solid var(--seal);
+      background: color-mix(in srgb, var(--inverse) 8%, transparent);
+    }
+
+    /* ---------- Deck Mode (100vw x 100vh Presentation) ---------- */
+    .deck-bar { display: none; }
+    :root[data-mode="deck"] body { overflow: hidden; }
+    :root[data-mode="deck"] .toc-rail { display: none; }
+    :root[data-mode="deck"] .book {
+      max-width: none;
+      height: calc(100dvh - var(--nav-h) - 52px);
+      padding: clamp(0.8rem, 2vh, 1.5rem) clamp(1rem, 3.5vw, 3rem);
+      display: grid;
+      place-items: center;
+      gap: 0;
+      overflow: hidden;
+    }
+    :root[data-mode="deck"] .chapter {
+      display: none;
+      width: min(1320px, 100%);
+      max-height: calc(100dvh - var(--nav-h) - 52px - 2.2rem);
+      overflow-y: auto;
+      padding: clamp(1.1rem, 2.2vh, 1.85rem) clamp(1.25rem, 2.6vw, 2.2rem);
+      gap: 1rem;
+      animation: slideIn 0.24s var(--ease) both;
+    }
+    :root[data-mode="deck"] .chapter.is-current { display: grid; }
+    :root[data-mode="deck"] .ch-head { padding-bottom: 0.7rem; gap: 0.35rem; }
+    :root[data-mode="deck"] .ch-title { font-size: clamp(1.35rem, 2.2vw, 1.88rem); }
+    :root[data-mode="deck"] .ch-lead { font-size: 0.88rem; }
+    :root[data-mode="deck"] .fig img { max-height: 44vh; }
+    :root[data-mode="deck"] .dual-ui .fig img { max-height: 41vh; }
+    :root[data-mode="deck"] .cover-grid .fig img { max-height: 52vh; }
+
+    :root[data-mode="deck"] .deck-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 52px;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: clamp(1rem, 3vw, 2rem);
+      gap: 0.75rem;
+    }
+    .deck-controls { display: flex; align-items: center; gap: 0.5rem; }
+    .deck-page { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); min-width: 58px; text-align: center; }
+    .deck-hint { font-size: 0.72rem; color: var(--muted-soft); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Responsive (Mobile & Tablet) ---------- */
+    @media (max-width: 960px) {
+      .cover-grid, .grid-2, .grid-2-wide, .dual-ui, .pain-grid, .launch-grid, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell:nth-child(2n+1) { border-left: 0; }
+      .kpi-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .pain-cell { border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
+      .pain-cell:last-child { border-bottom: 0 !important; }
+      .sm-strip { grid-template-columns: 1fr; }
+      .sm-step { border-right: 0; border-bottom: 1px solid var(--line); }
+      .sm-step:last-child { border-bottom: 0; }
+      .top-progress { display: none; }
+      .parsed-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .brand-sub { display: none; }
+      .btn kbd { display: none; }
+      #btn-full { display: none; }
+      .top-actions { gap: 0.28rem; }
+      .btn { padding: 0.22rem 0.52rem; font-size: 0.72rem; min-height: 30px; }
+      .deck-hint { display: none; }
+      .parsed-mini-grid { grid-template-columns: 1fr; }
+      .ledger-table td:first-child { white-space: normal; }
+    }
+
+    /* ---------- Print PDF ---------- */
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff !important; color: #111 !important; }
+      .topbar, .toc-rail, .deck-bar, .notes-drawer, .cover-cta { display: none !important; }
+      .book { display: block !important; padding: 0 !important; max-width: none !important; height: auto !important; }
+      .chapter {
+        display: grid !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: 1px solid #d8d3c6 !important;
+        margin-bottom: 12mm;
+        break-inside: avoid;
+        page-break-after: always;
+      }
+      .chapter:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">暖</span>
+        <div class="brand-copy">
+          <span class="brand-title">暖伴（NuanBan）· 路演全景手册</span>
+          <span class="brand-sub">予安智伴 · JS2026-0084 · 非视觉照护与护理交接</span>
+        </div>
+      </div>
+
+      <div class="top-progress" id="top-progress" aria-label="章节进度"></div>
+
+      <div class="top-actions">
+        <button type="button" class="btn primary" id="btn-mode" title="切换长卷阅读 / 全屏投影 (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          <span id="mode-label">路演投影</span><kbd>P</kbd>
+        </button>
+        <button type="button" class="btn" id="btn-shift" title="切换日间纸面 / 夜间暗色 (T)">
+          <span id="shift-label">日间</span><kbd>T</kbd>
+        </button>
+        <button type="button" class="btn" id="btn-notes" title="开关演讲提词与计时器 (N)">
+          <span>提词</span><kbd>N</kbd>
+        </button>
+        <button type="button" class="btn" id="btn-print" title="打印或另存 PDF 路演手册">
+          <span>PDF</span>
+        </button>
+        <button type="button" class="btn" id="btn-full" title="全屏显示 (F)">
+          <span>全屏</span><kbd>F</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc-rail" id="toc-rail" aria-label="章节导航"></nav>
+
+  <main class="book" id="book">
+
+    <!-- ==================== 01 封面 ==================== -->
+    <section class="chapter is-current" id="ch-01" data-ch="1" data-name="封面概览">
+      <div class="cover-grid">
+        <div class="stack">
+          <div class="eyebrow"><span class="no">01</span><span class="dash"></span><span>数智金水 · 青年黑客松 赛道 B · AI 暖伴</span><span class="tag-chip">JS2026-0084</span></div>
+          <h1 class="cover-title">暖伴（NuanBan）<br><span style="color:var(--seal)">非视觉照护</span>与护理交接系统</h1>
+          <blockquote class="cover-quote">把时间还给老人，把尊严留给房间——替一线护理员接住琐碎、易错、高风险的那部分。</blockquote>
+          <p class="ch-lead">面向养老机构一线护理员的<strong>无摄像头非视觉感知守护、楼层防串层联动、「照护即打卡」弹性巡视与语音结构化交接系统</strong>。从感知告警、到场核销、六维录入到双向双签与密码学举证，全链路零外部 npm 依赖、离线可用。</p>
+          <div class="cover-meta">
+            <span class="tag ok">全屋 0 摄像头</span>
+            <span class="tag">予安智伴团队</span>
+            <span class="tag">Ward Ledger 护理站台账语言</span>
+            <span class="tag warn">日班 / 晚班双态适老</span>
+          </div>
+          <div class="cover-cta">
+            <button type="button" class="btn is-seal" id="cover-deck-btn">进入路演投影模式 (P)</button>
+            <a class="btn primary" href="./index.html">打开护理终端原型</a>
+            <a class="btn" href="./showcase.html">16:9 录屏双框舞台</a>
+            <a class="btn" href="./asr.html">端侧语音 VAD 实验页</a>
+          </div>
+        </div>
+        <figure class="fig">
+          <img src="./assets/roadshow/hero-ward.jpg" alt="现代适老化养老卧室与天花板极简无镜头毫米波存在感知节点">
+          <figcaption><span><b>零影像房间守护</b> · 仅顶置无镜头 60GHz 毫米波存在感应盘</span><span class="mono">NO-CAMERA · PRIVACY FIRST</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell"><b>0 摄像头</b><span>全程零影像留存</span><small>严守卧室与卫生间隐私红线</small></div>
+        <div class="kpi-cell"><b>110 项</b><span>全栈自动化验证通过</span><small>69 单测 + 19 后端 + 22 浏览器 E2E</small></div>
+        <div class="kpi-cell"><b>60–90 元</b><span>单房间硬件改造 BOM</span><small>ESP32 + LD2410C + 门磁 + 按键</small></div>
+        <div class="kpi-cell"><b>0 依赖</b><span>原生 ES Module 静态直出</span><small>双签哈希链 + Merkle + CRDT 离线可用</small></div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 实地痛点 ==================== -->
+    <section class="chapter" id="ch-02" data-ch="2" data-name="实地痛点">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">02</span><span class="dash"></span><span>养老院一线真实痛点拆解</span><span class="tag-chip">PAIN MATRIX · P1–P6</span></div>
+        <h2 class="ch-title">为什么很多养老院的智能设备，<span class="em">最后都闲置在抽屉里？</span></h2>
+        <p class="ch-lead">实地拆解「老人 / 一线护理员 / 院方与家属」三类主体在六个高频环节的卡点。红线框出的三项——<strong>室内隐私红线、呼叫跨层误响、死板整点折返</strong>——决定了设备究竟是每天必用，还是被拔电丢进抽屉。</p>
+      </div>
+
+      <div class="pain-grid">
+        <article class="pain-cell">
+          <div class="pain-top"><h3>P1 · 分级风险与公区盲区</h3><span class="tag">日常照护</span></div>
+          <p>纸质表难区分卧床、认知障碍、跌倒高危与个人血压基线；大厅久坐缺少持续提醒。</p>
+          <div class="pain-sol">→ 四级到一级排序置顶 + 公区 90 分久坐提醒</div>
+        </article>
+        <article class="pain-cell">
+          <div class="pain-top"><h3>P2 · 手工抄表漏项难累计</h3><span class="tag">六维记录</span></div>
+          <p>忙完照护集中补记易错床/漏项；大便小便一天多次需要护理员人工心算累加。</p>
+          <div class="pain-sol">→ 一句话拆六维 + 蓝牙回填 + 二便 +1 自动累计</div>
+        </article>
+        <article class="pain-cell is-red">
+          <div class="pain-top"><h3>P3 · 死板整点打卡折返跑</h3><span class="tag danger">核心痛点</span></div>
+          <p>刚帮老人翻身换尿垫离开，到整点还得再跑一趟刷卡拍照，一线护理员双腿跑断。</p>
+          <div class="pain-sol">→ 5 通道「照护即打卡」，顺手核销重置倒计时</div>
+        </article>
+        <article class="pain-cell is-red">
+          <div class="pain-top"><h3>P4 · 隐私红线与失智难自述</h3><span class="tag danger">核心红线</span></div>
+          <p>卧室卫生间装监控被家属老人抵制；认知障碍老人入厕滞留后说不清经过，难追溯。</p>
+          <div class="pain-sol">→ 零摄像头多信号融合，生成客观事件时间轴</div>
+        </article>
+        <article class="pain-cell is-red">
+          <div class="pain-top"><h3>P5 · 无线呼叫跨层串层误响</h3><span class="tag danger">核心痛点</span></div>
+          <p>传统手环穿楼板盲广播，「三楼按铃四楼响」，护工被频繁打扰后直接关机闲置。</p>
+          <div class="pain-sol">→ MAC+房号硬绑定楼层网关，跨层静默零误响</div>
+        </article>
+        <article class="pain-cell">
+          <div class="pain-top"><h3>P6 · 交接漏项与举证缺口</h3><span class="tag">审计合规</span></div>
+          <p>口头交代易漏未闭环不适；突发纠纷时拿不出响应秒数，或交整本台账泄露他人隐私。</p>
+          <div class="pain-sol">→ SHA-256 哈希链 + Merkle 单条零泄露举证</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 03 系统架构 ==================== -->
+    <section class="chapter" id="ch-03" data-ch="3" data-name="系统架构">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">03</span><span class="dash"></span><span>四层轻量闭环架构</span><span class="tag-chip">ARCHITECTURE</span></div>
+        <h2 class="ch-title">从<span class="em">无影像房间节点</span>到不可篡改举证链</h2>
+        <p class="ch-lead">硬件传感、防串层边缘路由、纯领域确定性引擎与审计举证四层清晰解耦；严格区分「原型已交付可运行」与「生产级演进对接」。</p>
+      </div>
+
+      <div class="svg-card">
+        <svg viewBox="0 0 1120 265" role="img" aria-label="暖伴四层系统架构图">
+          <!-- Layer 1 -->
+          <rect x="6" y="10" width="248" height="245" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+          <text x="22" y="34" font-size="11" font-family="var(--font-mono)" fill="var(--seal)" font-weight="700">LAYER 01 · 非视觉感知</text>
+          <rect x="20" y="48" width="220" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="30" y="67" font-size="12.5" font-weight="650" fill="var(--text)">60GHz / LD2410C 毫米波</text>
+          <text x="30" y="83" font-size="10.5" fill="var(--muted)">跌倒 / 静止存在 / 滞留 · 零影像</text>
+          <rect x="20" y="100" width="220" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="30" y="119" font-size="12.5" font-weight="650" fill="var(--text)">压电睡眠垫 + 卫生间门磁</text>
+          <text x="30" y="135" font-size="10.5" fill="var(--muted)">离床 / 心率呼吸 / 入厕时长</text>
+          <rect x="20" y="152" width="220" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="30" y="171" font-size="12.5" font-weight="650" fill="var(--text)">4 键无语言呼叫 + 绿灯安抚</text>
+          <text x="30" y="187" font-size="10.5" fill="var(--muted)">如厕 / 饮水 / 翻身 / 不适直达</text>
+          <rect x="20" y="204" width="220" height="38" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="30" y="227" font-size="12" font-weight="600" fill="var(--text)">BLE 体征仪 + NFC 门牌贴</text>
+
+          <!-- Arrow 1->2 -->
+          <path d="M258 132 L286 132" stroke="var(--text)" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <polygon points="286,128 294,132 286,136" fill="var(--text)"/>
+
+          <!-- Layer 2 -->
+          <rect x="296" y="10" width="234" height="245" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+          <text x="312" y="34" font-size="11" font-family="var(--font-mono)" fill="var(--seal)" font-weight="700">LAYER 02 · 防串层路由</text>
+          <rect x="310" y="48" width="206" height="58" rx="4" fill="var(--ok-bg)" stroke="var(--ok-border)"/>
+          <text x="320" y="69" font-size="12.5" font-weight="650" fill="var(--ok-text)">楼层网关 GW-xF-01</text>
+          <text x="320" y="86" font-size="10.5" fill="var(--muted)">MAC + 房号硬绑定 · 物理隔离</text>
+          <text x="320" y="99" font-size="10" font-family="var(--font-mono)" fill="var(--ok-text)">MQTT: care/1F/#</text>
+          <rect x="310" y="116" width="206" height="60" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="320" y="137" font-size="12.5" font-weight="650" fill="var(--text)">超时同层逐级升级</text>
+          <text x="320" y="154" font-size="10.5" fill="var(--muted)">60s 未接 → 1F 替补 → 护士站</text>
+          <text x="320" y="168" font-size="10.5" fill="var(--muted)">绝不越层乱响 · 误报反哺阈值</text>
+          <rect x="310" y="186" width="206" height="56" rx="4" fill="var(--warn-bg)" stroke="var(--warn-border)"/>
+          <text x="320" y="207" font-size="12" font-weight="650" fill="var(--warn-text)">离线失效降级兜底</text>
+          <text x="320" y="224" font-size="10.5" fill="var(--muted)">设备离线自动切 30 分钟人工巡视</text>
+
+          <!-- Arrow 2->3 -->
+          <path d="M534 132 L562 132" stroke="var(--text)" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <polygon points="562,128 570,132 562,136" fill="var(--text)"/>
+
+          <!-- Layer 3 -->
+          <rect x="572" y="10" width="268" height="245" rx="6" fill="var(--surface)" stroke="var(--seal)" stroke-width="1.5"/>
+          <text x="588" y="34" font-size="11" font-family="var(--font-mono)" fill="var(--seal)" font-weight="700">LAYER 03 · 确定性领域内核</text>
+          <rect x="586" y="48" width="240" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="596" y="67" font-size="12.5" font-weight="650" fill="var(--text)">端侧 VAD + 中文语义解析</text>
+          <text x="596" y="83" font-size="10.5" fill="var(--muted)">vad.js + 否定护栏 + 双高危门控</text>
+          <rect x="586" y="100" width="240" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="596" y="119" font-size="12.5" font-weight="650" fill="var(--text)">CUSUM 漂移 + 2-opt 巡视</text>
+          <text x="596" y="135" font-size="10.5" fill="var(--muted)">缓升发现 + 逾期硬约束最短路径</text>
+          <rect x="586" y="152" width="240" height="44" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="596" y="171" font-size="12.5" font-weight="650" fill="var(--text)">CRDT 离线协同收敛</text>
+          <text x="596" y="187" font-size="10.5" fill="var(--muted)">Lamport 时钟 · 交换律/结合律/幂等</text>
+          <rect x="586" y="204" width="240" height="38" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="596" y="227" font-size="12" font-weight="600" fill="var(--text)">Web Locks + 版本链 supersede</text>
+
+          <!-- Arrow 3->4 -->
+          <path d="M844 132 L872 132" stroke="var(--text)" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <polygon points="872,128 880,132 872,136" fill="var(--text)"/>
+
+          <!-- Layer 4 -->
+          <rect x="882" y="10" width="232" height="245" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+          <text x="898" y="34" font-size="11" font-family="var(--font-mono)" fill="var(--seal)" font-weight="700">LAYER 04 · 终端与举证</text>
+          <rect x="896" y="48" width="204" height="58" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="906" y="69" font-size="12.5" font-weight="650" fill="var(--text)">Ward Ledger 双端工作台</text>
+          <text x="906" y="86" font-size="10.5" fill="var(--muted)">桌面侧栏+抽屉 / 手机适老三字号</text>
+          <text x="906" y="99" font-size="10.5" fill="var(--muted)">日/晚班双主题 + TTS 播报交接</text>
+          <rect x="896" y="116" width="204" height="60" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="906" y="137" font-size="12.5" font-weight="650" fill="var(--text)">SHA-256 链 + Merkle 披露</text>
+          <text x="906" y="154" font-size="10.5" fill="var(--muted)">整本不可改 · 单条证明零泄露</text>
+          <text x="906" y="168" font-size="10.5" fill="var(--muted)">PDF 审计单 + BOM CSV 导出</text>
+          <rect x="896" y="186" width="204" height="56" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="906" y="207" font-size="12" font-weight="650" fill="var(--text)">Python + SQLite 最小后端</text>
+          <text x="906" y="224" font-size="10.5" fill="var(--muted)">多楼层 RBAC · 19 项冒烟全绿</text>
+        </svg>
+      </div>
+
+      <div class="grid-3">
+        <div class="point-item is-ok" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">01</span><div><h4>隐私红线</h4><p>全屋 0 摄像头，音频端侧断句与本地转写，确认后不留原声。</p></div></div>
+        <div class="point-item is-warn" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">02</span><div><h4>消防合规</h4><p>无线低功耗与独立供电不穿防火分区，内置四到一级疏散顺序。</p></div></div>
+        <div class="point-item is-danger" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">03</span><div><h4>安全边界</h4><p>AI 仅作记录与异常辅助，不替代医疗诊断；高危强制人工核对。</p></div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 设计语言与双向适老 ==================== -->
+    <section class="chapter" id="ch-04" data-ch="4" data-name="视觉与适老">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">04</span><span class="dash"></span><span>Ward Ledger 护理站台账语言 · 双向适老</span><span class="tag-chip">DESIGN SYSTEM</span></div>
+        <h2 class="ch-title">像一本能上保险举证的<span class="em">护理台账</span>，而不是花哨的科技大屏</h2>
+        <p class="ch-lead">去掉一切渐变、毛玻璃与装饰性光球。用暖白纸面与墨色文字建立高对比秩序，颜色只保留给「正常 / 关注 / 紧急」三种业务状态，等宽表格数字让 45–60 岁一线护理员一眼对齐。</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="stack">
+          <div class="lab-head">
+            <b>实机双班视图实时切换</b>
+            <div class="chip-bar">
+              <button type="button" class="chip-btn" data-ui-view="day" aria-pressed="true">日班纸面看板</button>
+              <button type="button" class="chip-btn" data-ui-view="night" aria-pressed="false">晚班暗色 + 滞留抽屉</button>
+            </div>
+          </div>
+          <div class="dual-ui">
+            <figure class="fig">
+              <img id="ui-switch-img" src="./assets/roadshow/ui-board-day.png" alt="暖伴桌面护理看板实机截图">
+              <figcaption><span id="ui-switch-cap"><b>日班 · 护理站桌面端</b>（刻度环 + 设备矩阵 + 走廊 2-opt 路线图）</span><span class="mono">1280×800 · 2x</span></figcaption>
+            </figure>
+            <figure class="fig">
+              <img src="./assets/roadshow/ui-mobile-day.png" alt="暖伴手机端看板实机截图">
+              <figcaption><span><b>一线手机端</b></span><span class="mono">390×844</span></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="point-list">
+          <div class="point-item is-ok">
+            <span class="point-num">01</span>
+            <div>
+              <h4>长辈侧：尊严与无语言直达</h4>
+              <p>卧室卫生间零摄像头；床头提供 4 键图形化意图面板（如厕 / 饮水 / 翻身 / 不适）；护工接单后床头同步亮安抚绿灯。</p>
+            </div>
+          </div>
+          <div class="point-item is-warn">
+            <span class="point-num">02</span>
+            <div>
+              <h4>护工侧：三档适老字号与自动折叠</h4>
+              <p>支持「常规 16px / 大字 18px / 特大 20px」即时切换；20px 特大字号下 3 列读数网格自动退为 2 列，杜绝挤压与横向溢出。</p>
+            </div>
+          </div>
+          <div class="point-item">
+            <span class="point-num">03</span>
+            <div>
+              <h4>日 / 晚班低眩光双主题</h4>
+              <p>日班暖白纸面（`#f2f0ea`）清晰抗反光；晚班切至低亮度石墨暗色（`#0e1012`），夜间走廊查房不刺眼、不惊醒老人。</p>
+            </div>
+          </div>
+          <div class="point-item is-danger">
+            <span class="point-num">04</span>
+            <div>
+              <h4>桌面端工作台 + 键盘直达</h4>
+              <p>左侧固定导航 + 宽内容区 + 右侧滑出详情抽屉；支持 `R` 发起语音记录、`1–4` 秒切四大模块，兼顾护士站与移动巡视。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 场景一：语音六维录入 & 照护即打卡 ==================== -->
+    <section class="chapter" id="ch-05" data-ch="5" data-name="语音与打卡">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">05</span><span class="dash"></span><span>场景一 · 确定性口述结构化 &amp; 弹性核销</span><span class="tag-chip">VOICE + CHECK-OFF</span></div>
+        <h2 class="ch-title">一句话拆解六维体征，<span class="em">「照护即打卡」</span>消灭折返跑</h2>
+        <p class="ch-lead">不依赖黑盒大模型胡编，内置零延迟确定性中文语义引擎：听懂汉字数字、口误自纠正与二便增量累加，用否定语境过滤防误报，并对超标体征与不适自述双路径强制人工复核。</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="stack">
+          <div class="lab-box">
+            <div class="lab-head">
+              <b>交互体验：确定性解析与安全护栏</b>
+              <div class="chip-bar">
+                <button type="button" class="chip-btn" data-nlp="routine" aria-pressed="true">六项全录</button>
+                <button type="button" class="chip-btn" data-nlp="increment" aria-pressed="false">排便 +1 累计</button>
+                <button type="button" class="chip-btn" data-nlp="negation" aria-pressed="false">否定语境防误报</button>
+                <button type="button" class="chip-btn is-danger" data-nlp="abnormal" aria-pressed="false">超阈值复核门控</button>
+              </div>
+            </div>
+            <div class="lab-quote" id="nlp-quote"></div>
+            <div class="parsed-mini-grid" id="nlp-cards"></div>
+            <div class="lab-verdict" id="nlp-verdict"></div>
+          </div>
+
+          <figure class="fig">
+            <img src="./assets/roadshow/caregiver-handoff.jpg" alt="护理站桌面工作台与平板">
+            <figcaption><span><b>5 通道顺手核销</b> · 语音录入 / 蓝牙回填 / 预警到场 / NFC 碰一碰 / 公区关怀</span><span>保存即重置倒计时</span></figcaption>
+          </figure>
+        </div>
+
+        <figure class="fig">
+          <img src="./assets/roadshow/ui-voice-parsed.png" alt="语音解析抽屉展示六项结构化记录与原话摘录">
+          <figcaption><span><b>实机语音解析抽屉</b> · 每项附原话摘录与一键改值</span><span class="mono">parseUtterance()</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 06 场景二：夜间守护与防串层 ==================== -->
+    <section class="chapter" id="ch-06" data-ch="6" data-name="夜间防串层">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">06</span><span class="dash"></span><span>场景二 · 夜间非视觉时间轴与防串层路由</span><span class="tag-chip">NIGHT GUARD</span></div>
+        <h2 class="ch-title">三楼呼叫绝不串层，<span class="em">无摄像头还原事发经过</span></h2>
+        <p class="ch-lead">解决手环穿楼板盲广播导致的设备闲置，并用睡眠垫、卫生间门磁与 60GHz 毫米波雷达串联 4 步客观时间轴，既守住隐私红线，又让失智老人异常过程可追溯、可标误报降噪。</p>
+      </div>
+
+      <div class="sm-strip">
+        <div class="sm-step"><i>STEP 01</i><b>静默观察 10m</b><span>入厕静坐先观察，抑制单点误报</span></div>
+        <div class="sm-step"><i>STEP 02</i><b>待接单预警</b><span>满 20m 多信号融合推 1F 主责</span></div>
+        <div class="sm-step"><i>STEP 03</i><b>接单 + 床头安抚</b><span>点亮门楣绿灯，语音缓解焦虑</span></div>
+        <div class="sm-step"><i>STEP 04</i><b>NFC 到场计秒</b><span>锁定响应 SLA 并顺带核销巡视</span></div>
+        <div class="sm-step"><i>STEP 05</i><b>闭环 / 标误报</b><span>归档审计链，4 类误报反哺阈值</span></div>
+      </div>
+
+      <div class="grid-2-wide">
+        <figure class="fig">
+          <img src="./assets/roadshow/ui-board-night-alert.png" alt="晚班模式下的 9 床卫生间滞留预警与非视觉时间轴抽屉">
+          <figcaption><span><b>晚班实机抽屉</b> · 9 床滞留预警与 4 步客观时间轴</span><span class="mono">GW-1F-01</span></figcaption>
+        </figure>
+
+        <div class="stack">
+          <div class="tl-box">
+            <div class="lab-head"><b>9 床 · 无摄像头客观时间轴还原</b><span class="tag danger">解决认知障碍难自述</span></div>
+            <div class="tl-row"><span class="t">02:11</span><span class="s">压电睡眠垫</span><span>监测到离床，起身前心率 74 次/分</span></div>
+            <div class="tl-row"><span class="t">02:13</span><span class="s">卫生间门磁</span><span>进入独立卫生间，室内微动正常</span></div>
+            <div class="tl-row"><span class="t">02:23</span><span class="s">毫米波雷达</span><span>静坐超 10 分钟（一级观察，未打扰报警）</span></div>
+            <div class="tl-row"><span class="t" style="color:var(--danger-text)">02:33</span><span class="s" style="color:var(--danger-text);border-color:var(--danger-border)">多信号融合</span><span>离床未归 + 滞留满 20 分钟，升级推送 1F 主责</span></div>
+          </div>
+
+          <figure class="fig">
+            <img src="./assets/roadshow/night-corridor.jpg" alt="夜间走廊低眩光地脚灯与病房门楣安抚绿灯">
+            <figcaption><span><b>夜间低亮度走廊</b> · 护工接单后门楣绿灯同步亮起安抚老人</span><span class="mono">anti-cross-floor</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 硬核算法（一）：SHA-256 哈希链 & Merkle ==================== -->
+    <section class="chapter" id="ch-07" data-ch="7" data-name="举证与Merkle">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">07</span><span class="dash"></span><span>硬核算法（一）· 密码学举证与隐私最小化</span><span class="tag-chip">SHA-256 + MERKLE</span></div>
+        <h2 class="ch-title">整本台账防篡改，<span class="em">披露一条且零泄露其余</span></h2>
+        <p class="ch-lead">原有哈希链只能证明「整本台账未被改动」，一旦给家属或保险看某一条，就得交出整本——违反《个保法》最小必要原则。我们实现纯 JS SHA-256 哈希链 + <strong>Merkle 选择性披露</strong>：15 条记录仅需 4 层兄弟路径（772B JSON）即可由第三方独立验真。</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="lab-box">
+          <div class="lab-head">
+            <b>现场真 SHA-256 Merkle 验真器（纯本地计算）</b>
+            <div class="chip-bar">
+              <button type="button" class="chip-btn" id="mk-valid" aria-pressed="true">验证原件（8 床血压）</button>
+              <button type="button" class="chip-btn is-danger" id="mk-tamper" aria-pressed="false">恶意篡改数值（124→118）</button>
+            </div>
+          </div>
+          <div class="hash-line"><span>披露明文记录</span><code id="mk-rec-txt"></code></div>
+          <div class="hash-line"><span>[1] 计算叶子哈希</span><code id="mk-leaf"></code></div>
+          <div class="hash-line"><span>[2] 路径重构根哈希</span><code id="mk-computed-root"></code></div>
+          <div class="hash-line"><span>[3] 锚定 Merkle 根</span><code id="mk-expected-root"></code></div>
+          <div class="hash-line"><span>[4] 其余床位明文</span><code>0 条（另外 14 条记录零泄露）</code></div>
+          <div class="lab-verdict" id="mk-verdict"></div>
+          <p class="ch-lead" style="font-size:0.76rem">仓库同步提供第三方离线 CLI 校验器：<span class="mono">node scripts/verify-disclosure.mjs package.json</span>，篡改任一字节立即退出码 1。</p>
+        </div>
+
+        <figure class="fig">
+          <img src="./assets/roadshow/ui-audit-merkle.png" alt="民政与保险举证级审计台账单与朱红印章校验码">
+          <figcaption><span><b>举证级审计台账</b> · 朱红印章校验码 NB-XXXX + Merkle 导出入口</span><span class="mono">verifyChain()</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 08 硬核算法（二）：CUSUM & 2-opt ==================== -->
+    <section class="chapter" id="ch-08" data-ch="8" data-name="CUSUM与2-opt">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">08</span><span class="dash"></span><span>硬核算法（二）· 慢漂移发现 &amp; 巡视路径优化</span><span class="tag-chip">CUSUM + 2-OPT TSP</span></div>
+        <h2 class="ch-title">抓住<span class="em">「每天没超标、一周涨 11」</span>的隐性恶化与最优巡视</h2>
+        <p class="ch-lead">把单点阈值升级为短序列 CUSUM 累积和控制图，并把分级巡视建模为「逾期硬约束 + 最近邻 + 2-opt」开放路径问题。更关键的是<strong>诚实说明算法边界</strong>：本层 4 床已无绕路空间（实测省 0 m），8 床分散房间才体现出省 27% 的收益。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <div class="svg-card">
+            <div class="lab-head"><b>CUSUM 短序列调参（k=0.5, h=2）vs 单点阈值</b><span class="tag warn">防冷启动误报</span></div>
+            <svg viewBox="0 0 520 190" role="img" aria-label="CUSUM 漂移检测与 140 阈值对比图">
+              <line x1="48" y1="32" x2="495" y2="32" stroke="var(--danger-dot)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="52" y="25" font-size="10" font-family="var(--font-mono)" fill="var(--danger-text)">单点报警阈值 140 mmHg（传统方法全程未触发）</text>
+              <line x1="48" y1="150" x2="495" y2="150" stroke="var(--line-strong)"/>
+              <!-- polyline 128, 130, 133, 136, 139 -->
+              <polyline fill="none" stroke="var(--text)" stroke-width="2.2" points="80,118 180,104 280,82 380,60 480,39"/>
+              <circle cx="80" cy="118" r="4.5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+              <circle cx="180" cy="104" r="4.5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+              <circle cx="280" cy="82" r="4.5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+              <circle cx="380" cy="60" r="5" fill="var(--warn-dot)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle cx="480" cy="39" r="5.5" fill="var(--danger-dot)" stroke="var(--surface)" stroke-width="1.5"/>
+              <text x="80" y="136" text-anchor="middle" font-size="11" font-family="var(--font-num)" font-weight="600" fill="var(--text)">128</text>
+              <text x="180" y="122" text-anchor="middle" font-size="11" font-family="var(--font-num)" font-weight="600" fill="var(--text)">130</text>
+              <text x="280" y="100" text-anchor="middle" font-size="11" font-family="var(--font-num)" font-weight="600" fill="var(--text)">133</text>
+              <text x="380" y="79" text-anchor="middle" font-size="11" font-family="var(--font-num)" font-weight="600" fill="var(--warn-text)">136</text>
+              <text x="480" y="59" text-anchor="middle" font-size="11" font-family="var(--font-num)" font-weight="700" fill="var(--danger-text)">139 !</text>
+              <text x="80" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">D1</text>
+              <text x="180" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">D2</text>
+              <text x="280" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">D3</text>
+              <text x="380" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">D4</text>
+              <text x="480" y="168" text-anchor="middle" font-size="10" fill="var(--danger-text)">D5 CUSUM 报警</text>
+            </svg>
+            <p class="ch-lead" style="font-size:0.78rem">院内日均只采 1 次，长序列惯例 h=4 永远打不响；刻意选用 <strong>h=2, minSigma=2</strong> 并自动推入交接重点。</p>
+          </div>
+
+          <div class="point-list">
+            <div class="point-item is-danger"><span class="point-num">2-opt</span><div><h4>带硬约束开放路径（planRound）</h4><p>逾期床必置顶；4 床基线与优化同为 20 m（诚实汇报无绕路空间）；模拟 8 床隔间布局：<strong>240 m → 176 m（省 27%）</strong>。</p></div></div>
+          </div>
+        </div>
+
+        <figure class="fig">
+          <img src="./assets/roadshow/ui-bed-detail.png" alt="9床详情页非接触感知、血压趋势折线与跨日提醒">
+          <figcaption><span><b>9 床详情页</b> · 非接触心率/呼吸 + 3 日血压趋势与 CUSUM 提示</span><span class="mono">bedTrends()</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 09 CRDT 离线协同 & 端侧 VAD/ASR ==================== -->
+    <section class="chapter" id="ch-09" data-ch="9" data-name="CRDT与端侧语音">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">09</span><span class="dash"></span><span>硬核工程底座 · 弱网不丢数据 &amp; 音频不出端</span><span class="tag-chip">CRDT + ON-DEVICE VAD</span></div>
+        <h2 class="ch-title"><span class="em">双终端断网合并收敛</span>，与浏览器内零请求语音断句</h2>
+        <p class="ch-lead">护理站走廊 WiFi 不稳、护工双手忙碌——用满足代数收敛性质的 CRDT 解决多端离线冲突，用纯函数 DSP 状态机解决「55 岁护工不会按开始/结束」的语音体验瓶颈。</p>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="stack">
+          <div class="point-list">
+            <div class="point-item is-ok">
+              <span class="point-num">CRDT</span>
+              <div>
+                <h4>Lamport 时钟 + 确定性定序（a⊕b = b⊕a）</h4>
+                <p>记录/日志/告警按 id 归并，同 id 依 <span class="mono">(lamport, deviceId, canonicalJSON)</span> 仲裁；落败版本完整保留可追溯，不丢一条数据；30 组随机种子验证交换律/结合律/幂等全部通过。</p>
+              </div>
+            </div>
+            <div class="point-item is-warn">
+              <span class="point-num">VAD</span>
+              <div>
+                <h4>自适应噪声底 + 双门限迟滞（vad.js）</h4>
+                <p>30ms 窗 / 10ms 跳分帧 → RMS + ZCR；静音期指数滑动跟随环境底噪，连续 3 帧超 3× 噪声底判开口、静音 300ms 判说完；5.6s 真实普通话音频实测切出 3 段，零网络请求。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-table-wrap">
+            <table class="ledger-table">
+              <thead><tr><th>离线音频样本（Paraformer int8 · 不联网）</th><th>时长</th><th>本地端侧识别结果（scripts/asr_probe.py）</th></tr></thead>
+              <tbody>
+                <tr><td>普通话 <code>0.wav</code></td><td class="num-col">5.61s</td><td>对我做了介绍啊那么我想说的是呢大家如果对我的研究感兴趣呢嗯</td></tr>
+                <tr><td><strong>河南方言 <code>5-henan.wav</code></strong></td><td class="num-col">7.99s</td><td>他这个管一向都通到有时候都通到七八层楼高然后他这管一向就可以浇到那个那柱子上</td></tr>
+                <tr><td>四川方言 <code>3-sichuan.wav</code></td><td class="num-col">7.83s</td><td>自己就是在那个在那个就是在情节里面就是感觉是演的特别好就是好像很真实一样你知道吧</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <figure class="fig">
+          <img src="./assets/roadshow/ui-asr-vad.png" alt="端侧语音前端 VAD 自动断句波形与分段明细">
+          <figcaption><span><b>asr.html 实测界面</b> · 5.6s 语音切 3 段，底噪 0.0004 / 门限 0.0060</span><span class="mono">0 网络请求</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 10 硬件 BOM 与全栈验证 ==================== -->
+    <section class="chapter" id="ch-10" data-ch="10" data-name="硬件与测试">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">10</span><span class="dash"></span><span>轻改造硬件 BOM &amp; 110 项全栈自动化验证</span><span class="tag-chip">BOM + TEST MATRIX</span></div>
+        <h2 class="ch-title">单房间 <span class="em">60–90 元</span>落地配置，与 110 项测试绿灯护航</h2>
+        <p class="ch-lead">不卖昂贵专用网关黑盒：采用 ESPHome + LD2410C + MQTT <span class="mono">care/1F/#</span> 按楼层主题物理隔离，如实标注「配置与模拟链路已打通，真机待烧录实测」。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <figure class="fig">
+            <img src="./assets/roadshow/hardware-node.jpg" alt="哑光白毫米波感知模块、4键无语言呼叫面板与NFC木纹房牌棚拍">
+            <figcaption><span><b>房间非视觉感知套件示意</b> · 无镜头雷达 + 4 键呼叫 + NFC 门牌</span><span class="mono">ESPHome · 60–90 RMB</span></figcaption>
+          </figure>
+          <div class="ledger-table-wrap">
+            <table class="ledger-table">
+              <thead><tr><th>物料</th><th>选型型号</th><th>参考价</th><th>核心作用</th></tr></thead>
+              <tbody>
+                <tr><td>主控</td><td>ESP32-C3 / S3</td><td class="num-col">15–35 元</td><td>WiFi+BLE 跑 ESPHome（MQTT 隔离）</td></tr>
+                <tr><td>存在雷达</td><td>HLK-LD2410C</td><td class="num-col">25–40 元</td><td>测静止存在（has_still_target）</td></tr>
+                <tr><td>门磁/按键</td><td>干簧门磁 + 4 键面板</td><td class="num-col">5 + 8 元</td><td>卫生间进出 + 无语言意图直达</td></tr>
+                <tr><td>供电</td><td>5V/2A 阻燃供电</td><td class="num-col">15 元</td><td>独立供电，不破坏防火分区</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="ledger-table-wrap">
+            <table class="ledger-table">
+              <thead><tr><th>测试套件</th><th>脚本路径</th><th>用例数</th><th>验证重点</th></tr></thead>
+              <tbody>
+                <tr><td>领域核心</td><td><code>tests/domain.test.mjs</code></td><td class="num-col">24 / 24</td><td>SHA-256、语义解析、双高危门控、supersede</td></tr>
+                <tr><td>ASR 鲁棒</td><td><code>tests/asr-robustness.test.mjs</code></td><td class="num-col">10 / 10</td><td>纯汉字数字、口误纠错、跨层拒绝、防幻觉</td></tr>
+                <tr><td>端侧 VAD</td><td><code>tests/vad.test.mjs</code></td><td class="num-col">12 / 12</td><td>&lt;150ms 精度、脉冲过滤、自适应底噪、高频拦截</td></tr>
+                <tr><td>CRDT 收敛</td><td><code>tests/crdt.test.mjs</code></td><td class="num-col">9 / 9</td><td>30 组随机种子交换律/结合律/幂等</td></tr>
+                <tr><td>高级算法</td><td><code>tests/advanced.test.mjs</code></td><td class="num-col">14 / 14</td><td>Merkle 全叶子/防泄露、CUSUM、2-opt</td></tr>
+                <tr><td>最小后端</td><td><code>server/smoke.mjs</code></td><td class="num-col">19 / 19</td><td>SQLite + RBAC 越权、幂等、跨实现链校验</td></tr>
+                <tr><td>端到端 E2E</td><td><code>.tooling/check.mjs</code></td><td class="num-col">22 / 22</td><td>Edge 无头实机交互、CRDT/Merkle/ASR/快捷键</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="lab-verdict">全部 110 项测试 + verify-chain.mjs 篡改定位 + GitHub Actions CI 均在最新提交前实测通过。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 11 诚实边界、合规红线与三阶段路线 ==================== -->
+    <section class="chapter" id="ch-11" data-ch="11" data-name="边界与路线">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">11</span><span class="dash"></span><span>透明边界声明 &amp; 三阶段落地路线</span><span class="tag-chip">HONEST BOUNDARY</span></div>
+        <h2 class="ch-title">敢把<span class="em">「哪里是模拟、哪里已跑通」</span>摊开在评委面前</h2>
+        <p class="ch-lead">拒绝夸大与黑盒包装：严格区分原型已交付能力与生产演进规划，明示数据来源、医疗免责与真机待测边界。</p>
+      </div>
+
+      <div class="ledger-table-wrap">
+        <table class="ledger-table">
+          <thead><tr><th>能力模块</th><th>当前原型已交付（可现场跑出数字）</th><th>生产环境演进边界（明确尚未接入）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>语音与断句</strong></td><td><code>vad.js</code> 浏览器内自适应断句（0 请求）；<code>Web Speech API</code> 实时听写；本机已跑通 <code>Paraformer int8</code> 河南/四川方言识别</td><td>院内私有化部署方言微调 ASR 热词库；浏览器 WASM 模型包受外网限速暂未内置入库</td></tr>
+            <tr><td><strong>语义结构化</strong></td><td><code>domain.js</code> 确定性中文规则引擎（零幻觉、离线单测全覆盖）+ 否定语境与复核门控</td><td>演进为「规则护栏 + 轻量私有化 LLM」双轨：LLM 理解长句，规则做强约束底线</td></tr>
+            <tr><td><strong>非视觉硬件</strong></td><td>6 台模拟设备、9 床滞留 4 步时间轴、91% 种子基线（标误报模拟递升）；<code>hardware/</code> 完整接线与后端事件联调</td><td><strong>真机待验</strong>：需采购 ESP32 + LD2410C 烧录实测静止存在与抗宠物/窗帘误报</td></tr>
+            <tr><td><strong>审计与协同</strong></td><td>纯 JS SHA-256 链 + Merkle 选择性披露 + CRDT 离线合并 + Python/SQLite 最小后端与 RBAC</td><td>对接机构原有 HIS/民政监管接口，并接入 CA 机构 <strong>RFC 3161 可信时间戳</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3">
+        <div class="point-item is-ok" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">P1</span><div><h4>Phase 1 · 交互原型（已完成）</h4><p>跑通分级看板、弹性巡视、语音解析、夜间闭环、CRDT 与 Merkle 全流程。</p></div></div>
+        <div class="point-item is-warn" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">P2</span><div><h4>Phase 2 · 单层试点（10–20 床）</h4><p>接入真实 LD2410C 与楼层网关，开展 4 周一线护工对照测试实测折返与误报率。</p></div></div>
+        <div class="point-item" style="border:1px solid var(--line);border-radius:var(--r-sm)"><span class="point-num">P3</span><div><h4>Phase 3 · 院级规模复制</h4><p>多楼层分级权限、民政与长护险标准审计对接、轻改造非视觉标准化交付。</p></div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 12 现场体验与验收台 ==================== -->
+    <section class="chapter" id="ch-12" data-ch="12" data-name="现场验收台">
+      <div class="ch-head">
+        <div class="eyebrow"><span class="no">12</span><span class="dash"></span><span>评委 3 分钟现场验收台</span><span class="tag-chip">LAUNCHPAD</span></div>
+        <h2 class="ch-title">请随时动手核验：<span class="em">三端实机入口 &amp; 六组验收脚本</span></h2>
+        <p class="ch-lead">所有代码零构建依赖、零第三方 npm 包，可在 GitHub Pages 或本地 HTTP 服务随时打开交互；任意时刻按重置即可恢复 15/24 初始态。</p>
+      </div>
+
+      <div class="launch-grid">
+        <a class="launch-card" href="./index.html">
+          <div class="stack" style="gap:0.35rem">
+            <div class="lab-head"><h3>护理终端实机原型</h3><span class="tag ok">index.html</span></div>
+            <p>完整桌面侧栏+抽屉 / 手机适老布局。支持语音/蓝牙录入、照护即打卡、夜间滞留时间轴、双签交接、CRDT 与 Merkle 现场篡改验真。</p>
+          </div>
+          <span class="btn primary sm">打开实机终端 →</span>
+        </a>
+        <a class="launch-card" href="./showcase.html">
+          <div class="stack" style="gap:0.35rem">
+            <div class="lab-head"><h3>16:9 录屏路演双框舞台</h3><span class="tag">showcase.html</span></div>
+            <p>内置同源实机 iframe 双向联动，支持 1–7 章节切换、T 日夜联动、P 提词器与 H 纯净录屏模式。</p>
+          </div>
+          <span class="btn sm">打开双框舞台 →</span>
+        </a>
+        <a class="launch-card" href="./asr.html">
+          <div class="stack" style="gap:0.35rem">
+            <div class="lab-head"><h3>端侧语音 VAD 实验页</h3><span class="tag">asr.html</span></div>
+            <p>现场运行 5.6s 内置普通话音频或开启麦克风，在 Network 面板零请求前提下查看波形与 3 段切分结果。</p>
+          </div>
+          <span class="btn sm">打开语音前端 →</span>
+        </a>
+      </div>
+
+      <div class="ledger-table-wrap">
+        <table class="ledger-table">
+          <thead><tr><th>验收路径</th><th>操作入口</th><th>预期核心观察点</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Case 1 · 分级与久坐</strong></td><td>看板 9 床 / 3 床</td><td>四→一级排序、9 床 3 日趋势、3 床久坐 92m 提醒后省折返 +1</td></tr>
+            <tr><td><strong>Case 2 · 语音与累计</strong></td><td>R / 「说一条记录」</td><td>六项全录拆解、排便 +1 累计为 3 次、保存自动核销巡视</td></tr>
+            <tr><td><strong>Case 3 · 复核门控</strong></td><td>「示例：体征偏高」</td><td>152/94 与 37.8℃ 标红；不勾选核对点保存被安全拦截</td></tr>
+            <tr><td><strong>Case 4 · 夜间防串层</strong></td><td>晚班 → 滞留 / 跨层</td><td>GW-1F-01 零误响；9 床 4 步客观时间轴接单安抚到场归档</td></tr>
+            <tr><td><strong>Case 5 · 交接与举证</strong></td><td>交接 → 审计台账</td><td>语音播报、双签、脏数据拦截、Merkle 改一字即验真失败</td></tr>
+            <tr><td><strong>Case 6 · 协同与兜底</strong></td><td>设置 → CRDT / 离线</td><td>a⊕b = b⊕a 收敛证明；101 房模拟离线切 30m 人工兜底</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Deck Bottom Bar (Visible in Deck Mode) -->
+  <footer class="deck-bar" id="deck-bar">
+    <div class="deck-controls">
+      <button type="button" class="btn sm" id="deck-prev">← 上一页</button>
+      <span class="deck-page" id="deck-page">01 / 12</span>
+      <button type="button" class="btn sm" id="deck-next">下一页 →</button>
+    </div>
+    <span class="deck-hint">快捷键：←/→ 翻页 · 1–9 跳章 · T 日/夜 · N 演讲提词 · F 全屏 · P/Esc 退出投影</span>
+    <div class="deck-controls">
+      <button type="button" class="btn sm" id="deck-timer">00:00</button>
+      <button type="button" class="btn sm" id="deck-exit">退出投影 (P)</button>
+    </div>
+  </footer>
+
+  <!-- Speaker Notes Drawer (N key) -->
+  <aside class="notes-drawer" id="notes-drawer" hidden aria-label="演讲提词器">
+    <div class="notes-head">
+      <b id="notes-title">01 · 封面口播要点</b>
+      <div class="deck-controls">
+        <span class="mono" id="notes-timer" style="font-size:0.75rem;opacity:0.8">00:00</span>
+        <button type="button" class="btn sm" id="notes-close" style="background:transparent;color:inherit;border-color:currentColor">关闭 (N)</button>
+      </div>
+    </div>
+    <div class="notes-body" id="notes-body"></div>
+    <div class="notes-rule"><strong>答辩因果链：</strong>哈希链保整本不可改 → Merkle 保单条披露零泄露 → CUSUM 抓单日看不出的慢漂移 → 2-opt 让逾期优先巡视不绕路。<strong>三不讲：</strong>不说不可篡改而不报算法；不把 91% 当实测结论；不说 AI 诊断。</div>
+  </aside>
+
+  <script>
+  (() => {
+    const root = document.documentElement;
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const topProgress = document.getElementById('top-progress');
+    const tocRail = document.getElementById('toc-rail');
+    const modeLabel = document.getElementById('mode-label');
+    const shiftLabel = document.getElementById('shift-label');
+    const deckPage = document.getElementById('deck-page');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesTitle = document.getElementById('notes-title');
+    const notesBody = document.getElementById('notes-body');
+    const btnNotes = document.getElementById('btn-notes');
+    const btnMode = document.getElementById('btn-mode');
+
+    const SPEAKER_NOTES = [
+      '开场 15 秒定调：我们不做炫技大模型大屏，而是把护理站最痛的「隐私、串层、折返跑、举证」做成一个零摄像头、零外部依赖、评委当场能跑出数字的护理台账系统。',
+      '痛点页重读三张红色卡片：P3 整点死板折返、P4 卧室绝对不能装摄像头、P5 三楼按铃四楼响导致手环全部闲置在抽屉里。',
+      '四层架构一句话讲清：前端不是孤立 Demo，下面有确定性语义引擎、CRDT、Merkle 与最小 SQLite/RBAC 后端和 ESPHome 硬件配置对齐。',
+      '点一下「晚班暗色」切换截图给评委看：Ward Ledger 去掉了一切毛玻璃和发光装饰，只有纸面、墨色、表格数字和 3 档适老化字号。',
+      '现场点几个口述预设展示「否定语境防误报」与「超阈值人工复核门控」：AI 绝不擅自替护工拍板高危记录，保存同时自动顺带核销巡视。',
+      '重点强调夜间 9 床：认知障碍老人出事说不清经过，我们不装摄像头，用睡眠垫+门磁+毫米波雷达串联 4 步时间轴，并支持 4 类误报一键反哺。',
+      '答辩最硬一环——当场点「恶意篡改数值」：原有哈希链只能整本交出去，违反《个保法》最小必要；Merkle 证明只给 1 条 + 4 层路径，改一个数字当场验真失败。',
+      '两个诚实算法：CUSUM 用 h=2 专门抓每天没超 140 但一周涨 11 的缓升；2-opt 坦诚指出 4 床无绕路空间（省 0m），8 床模拟才省 27%。',
+      '工程硬功夫：CRDT 30 组随机种子证出 a⊕b=b⊕a 不丢数据；vad.js 30ms/10ms 端侧断句 0 网络请求；Paraformer 已在本机跑通河南、四川方言。',
+      '硬件不讲玄学：单房间 BOM 仅 60–90 元，MQTT topic 按楼层物理隔离；同时坦诚标注硬件真机待烧录实测。全栈 110 项测试全部绿灯。',
+      '把边界主动摊在桌面上：91% 是种子基线、硬件待实测、临床不替代执业医师、时间戳待接入 CA——这反而会让技术评委彻底信任项目。',
+      '收尾邀评委动手：直接点开 index.html 试语音录入、CRDT 与 Merkle 验真，或在 showcase.html 录屏联动演示。'
+    ];
+
+    let cur = 0;
+    let timerSec = 0;
+    let timerHandle = null;
+
+    // Build progress segments & TOC rail
+    chapters.forEach((ch, idx) => {
+      const no = String(idx + 1).padStart(2, '0');
+      const name = ch.dataset.name || ('第 ' + no + ' 章');
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'seg' + (idx === 0 ? ' is-active' : '');
+      seg.title = no + ' · ' + name;
+      seg.setAttribute('aria-label', '跳转至 ' + no + ' ' + name);
+      seg.addEventListener('click', () => goTo(idx));
+      topProgress.appendChild(seg);
+
+      const link = document.createElement('a');
+      link.href = '#' + ch.id;
+      link.className = 'toc-link' + (idx === 0 ? ' is-active' : '');
+      link.innerHTML = '<span class="n">' + no + '</span><span>' + name + '</span>';
+      link.addEventListener('click', ev => {
+        if (root.dataset.mode === 'deck') {
+          ev.preventDefault();
+          goTo(idx);
+        }
+      });
+      tocRail.appendChild(link);
+    });
+
+    const segs = Array.from(topProgress.children);
+    const tocLinks = Array.from(tocRail.children);
+
+    function syncActive(idx) {
+      cur = Math.max(0, Math.min(chapters.length - 1, idx));
+      chapters.forEach((c, i) => c.classList.toggle('is-current', i === cur));
+      segs.forEach((s, i) => s.classList.toggle('is-active', i === cur));
+      tocLinks.forEach((l, i) => l.classList.toggle('is-active', i === cur));
+      const no = String(cur + 1).padStart(2, '0');
+      deckPage.textContent = no + ' / ' + String(chapters.length).padStart(2, '0');
+      notesTitle.textContent = no + ' · ' + (chapters[cur].dataset.name || '') + '（口播要点）';
+      notesBody.textContent = SPEAKER_NOTES[cur] || '';
+    }
+
+    function goTo(idx) {
+      syncActive(idx);
+      if (root.dataset.mode === 'scroll') {
+        chapters[cur].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setMode(mode) {
+      root.dataset.mode = mode;
+      const isDeck = mode === 'deck';
+      modeLabel.textContent = isDeck ? '长卷阅读' : '路演投影';
+      btnMode.setAttribute('aria-pressed', String(isDeck));
+      syncActive(cur);
+    }
+
+    function toggleShift() {
+      const next = root.dataset.shift === 'night' ? 'day' : 'night';
+      root.dataset.shift = next;
+      shiftLabel.textContent = next === 'night' ? '夜间' : '日间';
+    }
+
+    function toggleNotes(force) {
+      const show = force !== undefined ? force : notesDrawer.hidden;
+      notesDrawer.hidden = !show;
+      btnNotes.setAttribute('aria-pressed', String(show));
+    }
+
+    function toggleTimer() {
+      const renderClock = () => {
+        const txt = String(Math.floor(timerSec / 60)).padStart(2, '0') + ':' + String(timerSec % 60).padStart(2, '0');
+        document.getElementById('deck-timer').textContent = txt;
+        document.getElementById('notes-timer').textContent = txt;
+      };
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      } else {
+        timerHandle = setInterval(() => { timerSec++; renderClock(); }, 1000);
+      }
+    }
+
+    // IntersectionObserver for scroll mode active chapter
+    const io = new IntersectionObserver(entries => {
+      if (root.dataset.mode !== 'scroll') return;
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) {
+        const idx = chapters.indexOf(visible.target);
+        if (idx !== -1) syncActive(idx);
+      }
+    }, { threshold: [0.25, 0.55] });
+    chapters.forEach(c => io.observe(c));
+
+    // Top & Deck buttons
+    btnMode.addEventListener('click', () => setMode(root.dataset.mode === 'deck' ? 'scroll' : 'deck'));
+    document.getElementById('cover-deck-btn').addEventListener('click', () => setMode('deck'));
+    document.getElementById('deck-exit').addEventListener('click', () => setMode('scroll'));
+    document.getElementById('deck-prev').addEventListener('click', () => goTo(cur - 1));
+    document.getElementById('deck-next').addEventListener('click', () => goTo(cur + 1));
+    document.getElementById('deck-timer').addEventListener('click', toggleTimer);
+    document.getElementById('btn-shift').addEventListener('click', toggleShift);
+    btnNotes.addEventListener('click', () => toggleNotes());
+    document.getElementById('notes-close').addEventListener('click', () => toggleNotes(false));
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', ev => {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const k = ev.key.toLowerCase();
+      if (k === 'p') { ev.preventDefault(); setMode(root.dataset.mode === 'deck' ? 'scroll' : 'deck'); return; }
+      if (k === 't') { ev.preventDefault(); toggleShift(); return; }
+      if (k === 'n') { ev.preventDefault(); toggleNotes(); return; }
+      if (k === 'f') { ev.preventDefault(); document.getElementById('btn-full').click(); return; }
+      if (ev.key === 'Escape') {
+        if (!notesDrawer.hidden) { toggleNotes(false); return; }
+        if (root.dataset.mode === 'deck') { setMode('scroll'); return; }
+      }
+      if (root.dataset.mode === 'deck') {
+        if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') { ev.preventDefault(); goTo(cur + 1); return; }
+        if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); goTo(cur - 1); return; }
+      }
+      if (/^[1-9]$/.test(ev.key)) { ev.preventDefault(); goTo(Number(ev.key) - 1); }
+      else if (ev.key === '0') { ev.preventDefault(); goTo(9); }
+      else if (ev.key === '-') { ev.preventDefault(); goTo(10); }
+      else if (ev.key === '=') { ev.preventDefault(); goTo(11); }
+    });
+
+    // Chapter 4: Day/Night UI screenshot switcher
+    const uiImg = document.getElementById('ui-switch-img');
+    const uiCap = document.getElementById('ui-switch-cap');
+    document.querySelectorAll('[data-ui-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.uiView;
+        document.querySelectorAll('[data-ui-view]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        if (mode === 'night') {
+          uiImg.src = './assets/roadshow/ui-board-night-alert.png';
+          uiCap.innerHTML = '<b>晚班 · 夜间暗色 + 滞留预警抽屉</b>（低眩光暗色，保护护工与老人睡眠）';
+        } else {
+          uiImg.src = './assets/roadshow/ui-board-day.png';
+          uiCap.innerHTML = '<b>日班 · 护理站桌面端</b>（刻度环 + 设备矩阵 + 走廊 2-opt 路线图）';
+        }
+      });
+    });
+
+    // Chapter 5: Interactive NLP Utterance Demo
+    const NLP_CASES = {
+      routine: {
+        quote: '“7床今天大便两次，小便正常，早上血压136/82，体温36.6度，早饭吃得正常，巡视正常”',
+        cards: [
+          ['床位识别', '7 床（三级）', ''],
+          ['大便', '2 次 · 正常', ''],
+          ['小便', '正常', ''],
+          ['血压', '136/82 mmHg', ''],
+          ['体温', '36.6 ℃', ''],
+          ['饮食 / 巡视', '正常 / 正常', '']
+        ],
+        verdict: '✔ 解析出 6 项结构化记录（每项附原话摘录） · 保存自动触发「照护即打卡」核销本轮巡视。',
+        tone: ''
+      },
+      increment: {
+        quote: '“7床下午又大便了一次”',
+        cards: [
+          ['识别模式', '增量累加（不覆盖）', ''],
+          ['原有基数', '2 次（上午记录）', ''],
+          ['本次增量', '+1 → 自动累计 3 次', '']
+        ],
+        verdict: '✔ 检测到「又…一次」增量语义，自动在今日 2 次基础上 +1 写入 3 次，杜绝覆盖丢记录。',
+        tone: ''
+      },
+      negation: {
+        quote: '“8床血压124/76，未诉头晕胸闷，否认恶心”',
+        cards: [
+          ['床位识别', '8 床（二级）', ''],
+          ['血压', '124/76 mmHg', ''],
+          ['否定词回看', '命中「未诉 / 否认」', '']
+        ],
+        verdict: '✔ 否定语境护栏拦截成功：前看 10 字符识别「未诉/否认」，不误触发高危不适事件，避免报警疲劳。',
+        tone: ''
+      },
+      abnormal: {
+        quote: '“7床刚才测血压152/94，体温37.8度，中午吃饭只吃了一半”',
+        cards: [
+          ['血压（超阈值）', '152/94 mmHg ↑', 'is-danger'],
+          ['体温（低热）', '37.8 ℃ ↑', 'is-warn'],
+          ['饮食（偏少）', '偏少 · 半碗 ↓', 'is-warn']
+        ],
+        verdict: '⚠ 触发双高危人工复核门控：必须勾选「我已核对床位、来源与表述」才允许保存，支持一键转为待跟进。',
+        tone: 'is-danger'
+      }
+    };
+    const renderNlp = key => {
+      const c = NLP_CASES[key] || NLP_CASES.routine;
+      document.getElementById('nlp-quote').textContent = c.quote;
+      document.getElementById('nlp-cards').innerHTML = c.cards.map(([k, v, cls]) =>
+        '<div class="pm-card ' + cls + '"><span>' + k + '</span><b>' + v + '</b></div>'
+      ).join('');
+      const vEl = document.getElementById('nlp-verdict');
+      vEl.className = 'lab-verdict ' + c.tone;
+      vEl.textContent = c.verdict;
+      document.querySelectorAll('[data-nlp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.nlp === key)));
+    };
+    document.querySelectorAll('[data-nlp]').forEach(btn => btn.addEventListener('click', () => renderNlp(btn.dataset.nlp)));
+    renderNlp('routine');
+
+    // Chapter 7: Pure Sync JS SHA-256 + Live Merkle Verification
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bitLen = bytes.length * 8;
+      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const buf = new Uint8Array(paddedLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+      const r = (x, n) => (x >>> n) | (x << (32 - n));
+      const w = new Uint32Array(64);
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = r(e, 6) ^ r(e, 11) ^ r(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = r(a, 2) ^ r(a, 13) ^ r(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+    }
+
+    // Build a genuine 4-leaf Merkle tree for live tamper demo
+    const leaves = [
+      '{"bed":"9","kind":"meal","val":"偏少·半碗流食"}',
+      '{"bed":"8","kind":"bp","val":"124/76"}',
+      '{"bed":"7","kind":"temp","val":"36.5℃"}',
+      '{"bed":"3","kind":"rounds","val":"正常"}'
+    ];
+    const leafHashes = leaves.map(s => sha256Hex('leaf:' + s));
+    const node0 = sha256Hex('node:' + leafHashes[0] + '|' + leafHashes[1]);
+    const node1 = sha256Hex('node:' + leafHashes[2] + '|' + leafHashes[3]);
+    const trueRoot = sha256Hex('node:' + node0 + '|' + node1);
+    const proofPath = [
+      { pos: 'left', hash: leafHashes[0] },
+      { pos: 'right', hash: node1 }
+    ];
+
+    function runMerkleCheck(tampered) {
+      const recStr = tampered ? '{"bed":"8","kind":"bp","val":"118/74"}' : leaves[1];
+      const lh = sha256Hex('leaf:' + recStr);
+      let acc = lh;
+      for (const step of proofPath) {
+        acc = step.pos === 'left' ? sha256Hex('node:' + step.hash + '|' + acc) : sha256Hex('node:' + acc + '|' + step.hash);
+      }
+      const ok = acc === trueRoot;
+      document.getElementById('mk-rec-txt').textContent = recStr;
+      document.getElementById('mk-leaf').textContent = lh;
+      document.getElementById('mk-computed-root').textContent = acc;
+      document.getElementById('mk-expected-root').textContent = trueRoot;
+      const vEl = document.getElementById('mk-verdict');
+      vEl.className = 'lab-verdict ' + (ok ? '' : 'is-danger');
+      vEl.textContent = ok
+        ? '✔ 验真通过：叶子哈希与 4 层兄弟路径算出的 Merkle 根完全一致，且未泄露另外 14 条记录。'
+        : '✖ 验真拦截：血压数值改动导致叶子哈希突变，计算根哈希与锚定 Merkle 根不匹配！';
+      document.getElementById('mk-valid').setAttribute('aria-pressed', String(!tampered));
+      document.getElementById('mk-tamper').setAttribute('aria-pressed', String(tampered));
+    }
+    document.getElementById('mk-valid').addEventListener('click', () => runMerkleCheck(false));
+    document.getElementById('mk-tamper').addEventListener('click', () => runMerkleCheck(true));
+    runMerkleCheck(false);
+
+    syncActive(0);
+  })();
+  </script>
+</body>
+</html>

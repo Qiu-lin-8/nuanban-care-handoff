@@ -2313,7 +2313,7 @@ label { display: grid; gap: 0.35rem; font-weight: 550; font-size: 0.84rem; }
     flex-direction: column;
     gap: 1.25rem;
   }
-  .dock-fab-slot { position: static; transform: none; order: -1; }
+  .dock-fab-slot { position: static; transform: none; order: -1; z-index: auto; }
   .record-fab {
     width: 100%;
     flex-direction: row;

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "暖伴 · 养老机构非视觉照护与护理交接（零构建静态原型）",
   "scripts": {
-    "test": "node tests/domain.test.mjs",
+    "test": "node tests/domain.test.mjs && node tests/asr-robustness.test.mjs && node tests/vad.test.mjs && node tests/crdt.test.mjs && node tests/advanced.test.mjs",
     "verify": "node scripts/verify-chain.mjs",
     "serve": "python -m http.server 8080"
   },
