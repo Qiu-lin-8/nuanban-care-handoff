@@ -66,6 +66,11 @@ header span{display:none}.art img{max-height:32svh}.panel{padding:1.2rem}.steps 
 footer{position:sticky;bottom:0;background:#f7f8fff2;z-index:2}.steps span{margin-left:.28rem}
 nav a,nav button{padding:.44rem .72rem}.line{padding:.6rem 0}.buttons{margin-top:.85rem}.quote{font-size:1.1rem}
 }
+.demo-qr{display:flex;align-items:center;gap:.85rem;border-top:1px solid var(--line);margin-top:.8rem;padding-top:.85rem}
+.demo-qr img{display:block;width:clamp(132px,12vw,218px);height:auto;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:.45rem}
+.demo-qr strong,.demo-qr small{display:block}
+.demo-qr strong{font-size:1.07rem}
+.demo-qr .solo-link{display:inline-block;margin-top:.34rem;font-size:.77rem;font-weight:650}
 </style>
 </head>
 <body>
@@ -101,7 +106,9 @@ nav a,nav button{padding:.44rem .72rem}.line{padding:.6rem 0}.buttons{margin-top
 </section>
 <section hidden>
 <div><div class="tag">下一步 · 邀请一个护理组试用</div><h2>少漏一件事，<br><em>少追问一次。</em></h2><p>建议先用一周观察原流程，再用两周试用暖伴。对照同组、同班次的数据，核对遗漏和新增负担。</p><small class="note">当前为模拟演示，尚无实测成效。分析依据已有记录，需人工核对。网页求助依赖联网与页面刷新，不能替代院内紧急呼叫。</small></div>
-<figure class="panel"><div class="line"><em>01</em><div><strong>记录是否更快？</strong><small>观察同类事项从开始填写到保存的中位用时</small></div></div><div class="line"><em>02</em><div><strong>交班是否少遗漏？</strong><small>抽查应跟进事项中，到期仍无结果的占比</small></div></div><div class="line"><em>03</em><div><strong>求助是否有人接？</strong><small>核对发起至接单的中位用时，另计未接单数</small></div></div></figure>
+<figure class="panel"><div class="line"><em>01</em><div><strong>记录是否更快？</strong><small>观察同类事项从开始填写到保存的中位用时</small></div></div><div class="line"><em>02</em><div><strong>交班是否少遗漏？</strong><small>抽查应跟进事项中，到期仍无结果的占比</small></div></div><div class="line"><em>03</em><div><strong>求助是否有人接？</strong><small>核对发起至接单的中位用时，另计未接单数</small></div></div>
+<div class="demo-qr"><a href="https://qiu-lin-8.github.io/nuanban-care-handoff/" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAhwAAAIcAQAAAACVhUrRAAAEJElEQVR4nO1dbY7rIAy00ftPbrD3P9beIDmBn8B8mDhbaUWzSpoZVRWlxCIDloOxCQtNYwvzMoggxAOceIATD3DiAU48wIkHOPEAJx7gxAOceICTG3DCDQvphzZOf+Rv5vxdK23jt/dkDmHy+gwI8QAnB5AMijIU1vIXxVyzUqlZqdQMjUGsBzh5ECdc7QgvSUFEJJmbjeWb+St746KUgml8Rk8mEGYuroAQD3Di8e+gbuOiITEbm5h+MZFWHvm0QawHOHkiJ5I1hpdSUCuTylsyQ3/Zk98DQjzAyel2R2qBk+lZkprEtahKXDmKljkbo9H6YHQ8wMljONmK54zauiY/qqlnoLRpZdv47T2ZQpi7XAEhHuDkR7sjR0se0W/9WZ/WSs0AEOsBTh7DyZbXMtmgdP/A0hc76mFLPje1OFvZCXp/T6YQ5i5XQIgHODlA2alRZNe0Ko4ttN2ccsma/63tsb9zBEy2B3EiImpNElRr1M9WK3WHNO37fKWWdO3bmUCYubgCQj6eEypGRU1JCyGw4QTN+rQ25hLYncsPcYCQU3WHmpWhYl96YReT0x/V8Mz2ApixH88JteVM1wWpYWw7k9S+rVphvXP1IQ4QcvbeKGfnM8eVtqU5qNMmqf7VAnXGrdL39SRAiAM4uUccNY0h06Tltq6pT3R2+QO7c4chDhBy9jMb2RSDtXqhTaVf+MBX8DMwY5+0vxONaohRpbHN7oP1zuWHOEDI6X42qRpB3Q9QGmW1GlRmcLhhdDzAyZPyRtfuPaOxPqGpVVv7dEfcdW4nQIgDODl9b5R2SxsxEdT1Kc6GVcNX8BKYsU/xUXPNEpUaOE1xHbJH1YOdndWpJvuu39qTACEO4OQeOQicd3C4qg/nvR7ZlpJ9YFLeWj7CW3sSIMQBnNwmJkdqiNoQmTN62PZRB1jvXH2IA4ScHpMj1u1Mg6OgeuGsfmG98xKYsc/yFZCJl7Y+twTjmnaKdp3bCRDiAE7Oj8kxkFbT9nTG8GkbGgrdOQJm7PPyd6TnI/TUUWOAhrNDoTs3GOIAIX+RvxOHRc1ggFx2NuLZXgIz9lm+AgUdBlSbOOpdOg+e2a49xAFCTuWEd6822PL7DvT06bQZms4o6MeE1vNzzujJHMLk9RkQ4gFOfuakZYwq7JE4az5m6jtp0D7zumgTiPUAJ8/KGyUTPKCZodzzSSXlk0bh+l4ek0l6ndsJEOIATk7XnQauYTk2OKe8HCGHsYkmYkfRs6kxOkfAjH0iJ6KvPMjrmvS0ls9tUwdCP73NhBxc/HZ+DwjxACcHaL61nZONzOmg/cgCkxxXLoCf7RiYbB/PCQ0uAusBGI3L/gw37I3eZogDhJzDCR+9x+2X2DA6HuDEA5x4gBMPcOIBTjzAiQc48QAnHuDEA5x4fBgn/wHeXMYk9a1FegAAAABJRU5ErkJggg==" alt="暖伴作品体验入口二维码"></a><div><strong>扫码打开暖伴</strong><small>完整多角色体验需连接后端。</small><a class="solo-link" href="./offline.html" target="_blank" rel="noopener">打开单机体验 ↗</a></div></div>
+</figure>
 </section>
 </main>
 <footer><div class="steps" aria-label="跳至指定页"></div><nav><button id="prev">← 上一页</button><button id="next">下一页 →</button></nav></footer>
