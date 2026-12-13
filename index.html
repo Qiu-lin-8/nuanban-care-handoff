@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8ff" />
     <title>暖伴 · 照护记录与交接</title>
+    <script>
+      // Old printed QR codes open the GitHub Pages copy of this homepage.
+      if (location.hostname === "qiu-lin-8.github.io" &&
+          /^\/nuanban-care-handoff(?:\/index\.html|\/)?$/.test(location.pathname)) {
+        const demoUrl = new URL("https://nuanban-care-demo-fjjc.onrender.com/");
+        const role = new URLSearchParams(location.search).get("demo");
+        if (["day", "night", "elder", "family", "manager"].includes(role)) {
+          demoUrl.searchParams.set("demo", role);
+        }
+        location.replace(demoUrl.href);
+      }
+    </script>
     <link rel="icon" href="assets/heart.svg" />
     <link rel="stylesheet" href="care.css" />
     <link rel="stylesheet" href="manage.css"><link rel="stylesheet" href="loved.css"><link rel="stylesheet" href="entry.css"><script type="module" src="care.js"></script>
