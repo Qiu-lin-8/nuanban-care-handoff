@@ -71,6 +71,17 @@ nav a,nav button{padding:.44rem .72rem}.line{padding:.6rem 0}.buttons{margin-top
 .demo-qr strong,.demo-qr small{display:block}
 .demo-qr strong{font-size:1.07rem}
 .demo-qr .solo-link{display:inline-block;margin-top:.34rem;font-size:.77rem;font-weight:650}
+.market-slide{grid-template-columns:1fr;gap:.8rem}
+.market-slide h2{margin:.28rem 0 0;font-size:clamp(29px,3.4vw,66px)}
+.market-grid{display:grid;grid-template-columns:1fr 1.03fr;gap:1rem;align-items:stretch}
+.market-grid .panel{padding:.78rem 1.12rem}
+.market-grid h3{font-size:.98rem;margin:0 0 .15rem}
+.market-list{list-style:none;margin:0;padding:0}
+.market-list li{padding:.37rem 0;line-height:1.35}
+.market-list li + li{border-top:1px solid var(--line)}
+.market-list strong,.market-list a{font-size:.8rem;font-weight:700}
+.market-list small{display:block;margin:.12rem 0 0;font-size:.72rem}
+@media(max-width:820px),(max-aspect-ratio:1/1){.market-grid{grid-template-columns:1fr}.market-slide h2{font-size:clamp(30px,6.6vw,48px)}}
 </style>
 </head>
 <body>
@@ -103,6 +114,30 @@ nav a,nav button{padding:.44rem .72rem}.line{padding:.6rem 0}.buttons{margin-top
 <div class="line"><em>家属</em><div><strong>看到分享的晚餐记录</strong><small>给护理组留言，内部交班备注留在组内</small></div></div>
 <div class="line"><em>负责人</em><div><strong>查求助进度，安排接下来的人手</strong><small>管理床位、护理组、计划和任务转派</small></div></div>
 </figure>
+</section>
+<section class="market-slide" hidden>
+  <div>
+    <div class="tag">同类产品与院方价值</div>
+    <h2>交班的事，<em>最后有人办。</em></h2>
+  </div>
+  <div class="market-grid">
+    <div class="panel">
+      <h3>市面上已有同类产品</h3>
+      <ul class="market-list">
+        <li><a href="https://www.aplid.com/product/zhihui-yanglao-jigou-guanli/" target="_blank" rel="noopener">爱普雷德 ↗</a><small>日常护理记录、交接台账、护理排班与家属互动。</small></li>
+        <li><a href="https://yunzhuyang.com/products.html" target="_blank" rel="noopener">云住养 ↗</a><small>根据照护数据生成护理日志和交接报告。</small></li>
+        <li><a href="https://personcentredsoftware.com/solutions/care" target="_blank" rel="noopener">英国 PCS Care ↗</a><small>语音转文字、结构化护理记录、交接提示与家属互动。</small></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>养老院为什么愿意试暖伴</h3>
+      <ul class="market-list">
+        <li><strong>护理员接得明白</strong><small>看着原记录接手待办，知道为什么去、接下来做什么。</small></li>
+        <li><strong>主管查得到进度</strong><small>从待签收到结果回写，查得到谁接了、哪件还没办完。</small></li>
+        <li><strong>院长可以先试一个护理组</strong><small>看跟进漏项和交班耗时，也看护理员有没有多填一遍。</small></li>
+      </ul>
+    </div>
+  </div>
 </section>
 <section hidden>
 <div><div class="tag">下一步 · 邀请一个护理组试用</div><h2>少漏一件事，<br><em>少追问一次。</em></h2><p>建议先用一周观察原流程，再用两周试用暖伴。对照同组、同班次的数据，核对遗漏和新增负担。</p><small class="note">当前为模拟演示，尚无实测成效。分析依据已有记录，需人工核对。网页求助依赖联网与页面刷新，不能替代院内紧急呼叫。</small></div>
