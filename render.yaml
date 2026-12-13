@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nuanban-care-demo
+    runtime: python
+    region: singapore
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: pip install -r server/requirements.txt
+    startCommand: uvicorn server.workspace:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: CARE_DB
+        value: /tmp/nuanban-demo.sqlite3
+      - key: TZ
+        value: Asia/Shanghai
